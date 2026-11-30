@@ -78,7 +78,10 @@ export class APIStatusError extends APIError {
   }
 }
 
-/** 400: the request is invalid. */
+/**
+ * 400: the request is invalid, or a modem it names has no active subscription
+ * (`BILLING_ERROR_IDENTIFIER_DONGLE_SUBSCRIPTION_NOT_ACTIVE`; a trial counts as one).
+ */
 export class BadRequestError extends APIStatusError {}
 
 /** 401: the API key is missing, unknown, revoked or expired, or the account is not active. */
@@ -104,12 +107,19 @@ export class ConflictError extends APIStatusError {}
 
 /**
  * 429: too many requests. An organization API key over its budget for the minute answers
- * `ORGANIZATION_API_KEY_RATE_LIMIT_EXCEEDED` with a `Retry-After` header; the client waits that long and
- * repeats the request within `maxRetries` before it throws this error.
+ * `ORGANIZATION_API_KEY_RATE_LIMIT_EXCEEDED`, a legacy user key whose owner spent the budget of the minute
+ * `RATE_LIMIT_EXCEEDED`, both with a `Retry-After` header; the client waits that long and repeats the request
+ * within `maxRetries` before it throws this error.
  */
 export class RateLimitError extends APIStatusError {}
 
-/** 5xx: a failure on the Teleleo side. Retry later and quote `requestId` if it persists. */
+/**
+ * 5xx: a failure on the Teleleo side. Retry later and quote `requestId` if it persists.
+ *
+ * `plans.getCatalog()` answers 503 `PLAN_CATALOG_UNAVAILABLE` with a `Retry-After` header when the prices
+ * cannot be read; the client waits that long and repeats the request within `maxRetries` before it throws
+ * this error.
+ */
 export class InternalServerError extends APIStatusError {}
 
 function parseErrorBody(text: string): unknown {

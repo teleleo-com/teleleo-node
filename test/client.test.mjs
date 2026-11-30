@@ -184,6 +184,130 @@ describe('client without a key', () => {
   });
 });
 
+describe('plans', () => {
+  const catalog = {
+    currency: 'EUR',
+    subscriptions: [
+      {
+        plan: 'monthly',
+        name: 'Monthly',
+        period_type: 'month',
+        period: 1,
+        price: '12.00',
+        features: ['SMS and calls of your SIM from the web and the app'],
+      },
+    ],
+    products: [
+      {
+        handle: 'teleleo-modem',
+        title: 'Teleleo Modem',
+        price: '40.00',
+        subscription_months: null,
+        features: [],
+        url: 'https://teleleo.com/products/teleleo-modem',
+        is_available: true,
+      },
+    ],
+    updated_at: '2026-12-01 10:00:00',
+  };
+  const keyless = (fetch, options = {}) =>
+    new Teleleo({ apiKey: null, baseURL: BASE_URL, fetch, maxRetries: 2, ...options });
+
+  test('the catalog comes back as sent, prices stay strings', async () => {
+    const { fetch } = mockFetch(json(200, { data: catalog }));
+    const result = await keyless(fetch).plans.getCatalog({ currency: 'EUR' });
+    assert.deepEqual(result, catalog);
+    assert.equal(result.subscriptions[0].price, '12.00');
+    assert.equal(result.products[0].price, '40.00');
+  });
+
+  test('an unsupported currency is a BadRequestError and is not retried', async () => {
+    const { fetch, calls } = mockFetch(
+      json(400, {
+        is_successful: false,
+        code: 400,
+        error_message: 'PLAN_CURRENCY_NOT_SUPPORTED',
+        error_details: ['currency: USD is not supported'],
+        request_id: 'r-2',
+      }),
+    );
+    await assert.rejects(keyless(fetch).plans.getCatalog({ currency: 'USD' }), (e) => {
+      assert.ok(e instanceof BadRequestError, e.constructor.name);
+      assert.equal(e.status, 400);
+      assert.equal(e.errorMessage, 'PLAN_CURRENCY_NOT_SUPPORTED');
+      return true;
+    });
+    assert.equal(calls.length, 1);
+    assert.equal(calls[0].url.searchParams.get('currency'), 'USD');
+  });
+
+  test('503 waits for the seconds of Retry-After and repeats', async () => {
+    const waits = [];
+    const instant = globalThis.setTimeout;
+    // The request timeout (20 s) stays a real timer; every other delay is recorded and skipped.
+    globalThis.setTimeout = (fn, ms, ...rest) => {
+      if (ms === 20_000) return instant(fn, ms, ...rest);
+      waits.push(ms);
+      return instant(fn, 0, ...rest);
+    };
+    const { fetch, calls } = mockFetch(
+      json(503, { error_message: 'PLAN_CATALOG_UNAVAILABLE' }, { 'retry-after': '42' }),
+      json(200, { data: catalog }),
+    );
+    const result = await keyless(fetch, { timeout: 20_000 }).plans.getCatalog();
+    assert.deepEqual(result, catalog);
+    assert.equal(calls.length, 2);
+    assert.deepEqual(waits, [42_000]);
+  });
+
+  test('503 gives up after the retries with InternalServerError', async () => {
+    const { fetch, calls } = mockFetch(
+      json(503, { error_message: 'PLAN_CATALOG_UNAVAILABLE' }, { 'retry-after': '1' }),
+    );
+    await assert.rejects(keyless(fetch).plans.getCatalog(), (e) => {
+      assert.ok(e instanceof InternalServerError, e.constructor.name);
+      assert.equal(e.status, 503);
+      assert.equal(e.errorMessage, 'PLAN_CATALOG_UNAVAILABLE');
+      assert.equal(e.headers.get('retry-after'), '1');
+      return true;
+    });
+    assert.equal(calls.length, 3);
+  });
+
+  test('a key that is sent must be valid', async () => {
+    const { fetch, calls } = mockFetch(json(401, { error_message: 'UNAUTHORIZED_EXCEPTION' }));
+    await assert.rejects(client(fetch).plans.getCatalog(), AuthenticationError);
+    assert.equal(calls[0].init.headers['auth-key'], 'test-key');
+  });
+});
+
+describe('dongle settings', () => {
+  test('Wi-Fi isolation and USB gateway send is_enabled', async () => {
+    const { fetch, calls } = mockFetch(json(200, { data: { status: true } }));
+    const c = client(fetch);
+    assert.equal(await c.dongles.updateWifiIsolation(5, { is_enabled: true }), true);
+    assert.equal(await c.dongles.updateUsbGateway(5, { is_enabled: false }), true);
+    assert.equal(calls[0].init.method, 'PUT');
+    assert.equal(calls[0].url.pathname, '/react_api/dongle/5/setting/wifi-isolation');
+    assert.deepEqual(JSON.parse(calls[0].init.body), { is_enabled: true });
+    assert.equal(calls[1].init.method, 'PUT');
+    assert.equal(calls[1].url.pathname, '/react_api/dongle/5/setting/usb-gateway');
+    assert.deepEqual(JSON.parse(calls[1].init.body), { is_enabled: false });
+  });
+
+  test('a firmware that cannot turn the USB gateway off', async () => {
+    const { fetch, calls } = mockFetch(
+      json(400, { error_message: 'DONGLE_SETTING_USB_GATEWAY_NOT_SUPPORTED' }),
+    );
+    await assert.rejects(client(fetch).dongles.updateUsbGateway(5, { is_enabled: false }), (e) => {
+      assert.ok(e instanceof BadRequestError, e.constructor.name);
+      assert.equal(e.errorMessage, 'DONGLE_SETTING_USB_GATEWAY_NOT_SUPPORTED');
+      return true;
+    });
+    assert.equal(calls.length, 1);
+  });
+});
+
 describe('request encoding', () => {
   test('query: arrays, dates, booleans, extra query', async () => {
     const { fetch, calls } = mockFetch(json(200, { data: { smses: [], total_count: 0 } }));
@@ -316,6 +440,14 @@ describe('errors', () => {
       'ORGANIZATION_API_KEY_RATE_LIMIT_EXCEEDED',
       [],
     ],
+    [429, { error_message: 'RATE_LIMIT_EXCEEDED' }, RateLimitError, 'RATE_LIMIT_EXCEEDED', []],
+    [
+      400,
+      { error_message: 'BILLING_ERROR_IDENTIFIER_DONGLE_SUBSCRIPTION_NOT_ACTIVE' },
+      BadRequestError,
+      'BILLING_ERROR_IDENTIFIER_DONGLE_SUBSCRIPTION_NOT_ACTIVE',
+      [],
+    ],
   ];
   for (const [status, body, cls, errorMessage, details] of cases) {
     test(`${status} ${errorMessage ?? JSON.stringify(body)}`, async () => {
@@ -429,6 +561,16 @@ describe('retries', () => {
       return true;
     });
     assert.equal(calls.length, 3);
+  });
+
+  test('429 of the legacy user key waits for Retry-After too', async () => {
+    const { fetch, calls } = mockFetch(
+      json(429, { error_message: 'RATE_LIMIT_EXCEEDED' }, { 'retry-after': '2' }),
+      json(200, { data: { contacts: [], total_count: 0 } }),
+    );
+    const page = await client(fetch).contacts.list();
+    assert.equal(page.items.length, 0);
+    assert.equal(calls.length, 2);
   });
 
   test('POST is retried when nothing was sent', async () => {

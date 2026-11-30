@@ -722,6 +722,10 @@ function emitApiMd() {
       '',
       `${keyless.join(', ')} needs no key: a client made with \`new Teleleo({ apiKey: null })\` can call it, and any other method of such a client throws \`TeleleoError\` without sending the request. A key the client has is sent with it, and it must be valid.`,
     );
+  out.push(
+    '',
+    'The API works only for modems with an active subscription (a trial counts): a method that names a modem without one throws `BadRequestError` with `errorMessage` `BILLING_ERROR_IDENTIFIER_DONGLE_SUBSCRIPTION_NOT_ACTIVE`, and so does any method when no modem of the organization has one. `dongles.list()`, `dongles.get()` and `plans.getCatalog()` are not gated. See [Subscription](README.md#subscription).',
+  );
   for (const [prop, [, tag]] of Object.entries(RESOURCES)) {
     out.push(
       '',
