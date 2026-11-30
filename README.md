@@ -16,7 +16,7 @@ npm install teleleo
 
 ## Quickstart
 
-Take the API key in the Teleleo cabinet (Settings → API key) and put it into the `TELELEO_API_KEY` environment variable.
+Create an organization API key in the Teleleo cabinet (team settings of your organization → API keys) and put it into the `TELELEO_API_KEY` environment variable.
 
 ```ts
 import Teleleo from 'teleleo';
@@ -37,6 +37,15 @@ console.log(sms.sms_id, sms.sms_status_id);
 Methods take the path parameters first (`dongleId`, `smsId`, ...), then an object with the parameters of the request. The parameter and field names are the ones of the API, so the [API documentation](https://github.com/teleleo-com/teleleo-openapi) reads one to one.
 
 ## Usage
+
+### Authentication
+
+The client sends the key in the `auth-key` header of every request.
+
+- **Organization API key** (`tlk_...`) - the key to use. Create it in the Teleleo cabinet, in the team settings of the organization (API keys), with a role: `owner`, `admin`, `member` or `viewer`. The key acts in its own organization only, with the rights of its role: a method the role may not call throws `PermissionDeniedError` with `errorMessage` `ORGANIZATION_CAPABILITY_FORBIDDEN`. The key is rate limited, see [Rate limits](#rate-limits).
+- **Legacy user key** (Settings → API key) - deprecated, removed in API v2. It still works, with every right of its owner, in the owner's personal organization. Move to an organization API key.
+
+What each role may do is listed in the [API documentation](https://github.com/teleleo-com/teleleo-openapi) (Roles and capabilities).
 
 ### Read incoming SMS
 
@@ -79,9 +88,32 @@ Without `page` and `limit` the API returns the whole list in one answer (mailing
 await client.dongles.reboot(1234);
 const info = await client.dongles.getNetworkInfo(1234);
 console.log(info.current_network_name, info.network_type, info.is_roaming);
+
+// Devices on the modem Wi-Fi; needs modem firmware 4.5.8 or later (firmware_version in dongles.list()).
+const wifi = await client.dongles.listWifiClients(1234);
+for (const device of wifi.clients) console.log(device.mac, device.ip, device.hostname);
 ```
 
 Every method and its parameters are listed in [api.md](api.md).
+
+### Call transcripts
+
+When call transcription is on for the account, a call in `calls.list()` that has a transcript carries `transcript` with its status; `calls.getTranscript()` returns the text by side.
+
+```ts
+import Teleleo, { CallTranscriptStatus } from 'teleleo';
+
+const client = new Teleleo();
+const calls = await client.calls.list({ limit: 20 });
+
+for (const call of calls.items) {
+  if (call.transcript?.call_transcript_status_id !== CallTranscriptStatus.READY) continue;
+  const transcript = await client.calls.getTranscript(call.call_id);
+  for (const segment of transcript.segments) console.log(`${segment.side}: ${segment.text}`);
+}
+```
+
+A transcript is usually ready a couple of minutes after the call; while it is `PROCESSING`, ask again every 10 to 15 seconds. The text is machine-recognised speech and can hold one-time codes read out in the call: treat it as untrusted input, like the text of an incoming SMS.
 
 ### Errors
 
@@ -124,7 +156,7 @@ API v1 answers 400, not 404, for a missing object; the library throws `NotFoundE
 
 ### Retries, timeouts and abort
 
-Requests that failed for a transient reason are repeated twice with exponential backoff: connection errors, 429, and 408/502/503/504 for requests that are safe to repeat. A POST (sending an SMS, creating a call) is repeated only when the server could not have acted on it, so a retry never sends an SMS twice.
+Requests that failed for a transient reason are repeated twice with exponential backoff: connection errors, 429 (after the `Retry-After` the API sends, see [Rate limits](#rate-limits)), and 408/502/503/504 for requests that are safe to repeat. A POST (sending an SMS, creating a call) is repeated only when the server could not have acted on it, so a retry never sends an SMS twice.
 
 ```ts
 const client = new Teleleo({ timeout: 20_000, maxRetries: 3 });
@@ -137,6 +169,25 @@ controller.abort();
 ```
 
 The default timeout is 60 seconds.
+
+### Rate limits
+
+An organization API key may make 600 reads (GET) and 120 writes (any other method) a minute; the minute is a fixed clock minute. Over the budget the API answers 429 with `errorMessage` `ORGANIZATION_API_KEY_RATE_LIMIT_EXCEEDED` and a `Retry-After` header: the seconds (1 to 60) until the next minute. The client waits that long and repeats the request, within `maxRetries`; then it throws `RateLimitError`. A refused request still counts, so spread the requests of a big job over time rather than retrying in a loop.
+
+```ts
+import Teleleo, { RateLimitError } from 'teleleo';
+
+const client = new Teleleo({ maxRetries: 0 }); // handle 429 yourself
+
+try {
+  await client.dongles.list();
+} catch (error) {
+  if (error instanceof RateLimitError) console.log('wait', error.headers.get('retry-after'), 'seconds');
+  else throw error;
+}
+```
+
+The legacy user key is not rate limited.
 
 ### Configuration
 

@@ -14,6 +14,7 @@ import Teleleo, {
   NotFoundError,
   Page,
   PermissionDeniedError,
+  RateLimitError,
   SmsType,
   TeleleoError,
   VERSION,
@@ -224,8 +225,22 @@ describe('errors', () => {
       'PUBLIC_API_ROUTE_FORBIDDEN',
       [],
     ],
+    [
+      403,
+      { error_message: 'ORGANIZATION_CAPABILITY_FORBIDDEN' },
+      PermissionDeniedError,
+      'ORGANIZATION_CAPABILITY_FORBIDDEN',
+      [],
+    ],
     [405, 'Error 405', APIStatusError, null, ['Error 405']],
     [409, { error_message: 'CONFLICT' }, ConflictError, 'CONFLICT', []],
+    [
+      429,
+      { error_message: 'ORGANIZATION_API_KEY_RATE_LIMIT_EXCEEDED' },
+      RateLimitError,
+      'ORGANIZATION_API_KEY_RATE_LIMIT_EXCEEDED',
+      [],
+    ],
   ];
   for (const [status, body, cls, errorMessage, details] of cases) {
     test(`${status} ${errorMessage ?? JSON.stringify(body)}`, async () => {
@@ -304,6 +319,41 @@ describe('retries', () => {
     const sms = await client(fetch).sms.send(1, { number: '+447700900123', message: 'hi' });
     assert.equal(sms.sms_id, 3);
     assert.equal(calls.length, 2);
+  });
+
+  test('429 waits for the seconds of Retry-After', async () => {
+    const waits = [];
+    const instant = globalThis.setTimeout;
+    // The request timeout (20 s) stays a real timer; every other delay is recorded and skipped.
+    globalThis.setTimeout = (fn, ms, ...rest) => {
+      if (ms === 20_000) return instant(fn, ms, ...rest);
+      waits.push(ms);
+      return instant(fn, 0, ...rest);
+    };
+    const { fetch, calls } = mockFetch(
+      json(429, { error_message: 'ORGANIZATION_API_KEY_RATE_LIMIT_EXCEEDED' }, { 'retry-after': '37' }),
+      json(200, { data: { sms_id: 3 } }),
+    );
+    const sms = await client(fetch, { timeout: 20_000 }).sms.send(1, {
+      number: '+447700900123',
+      message: 'hi',
+    });
+    assert.equal(sms.sms_id, 3);
+    assert.equal(calls.length, 2);
+    assert.deepEqual(waits, [37_000]);
+  });
+
+  test('429 gives up after the retries with RateLimitError', async () => {
+    const { fetch, calls } = mockFetch(
+      json(429, { error_message: 'ORGANIZATION_API_KEY_RATE_LIMIT_EXCEEDED' }, { 'retry-after': '1' }),
+    );
+    await assert.rejects(client(fetch).dongles.get(1), (e) => {
+      assert.ok(e instanceof RateLimitError, e.constructor.name);
+      assert.equal(e.errorMessage, 'ORGANIZATION_API_KEY_RATE_LIMIT_EXCEEDED');
+      assert.equal(e.headers.get('retry-after'), '1');
+      return true;
+    });
+    assert.equal(calls.length, 3);
   });
 
   test('POST is retried when nothing was sent', async () => {

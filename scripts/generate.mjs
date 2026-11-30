@@ -688,7 +688,9 @@ function emitApiMd() {
   const out = [
     '# API reference',
     '',
-    'Every method of the `Teleleo` client, generated from [`spec/openapi.yaml`](spec/openapi.yaml). Types are exported from the package root.',
+    `Every method of the \`Teleleo\` client, generated from [\`spec/openapi.yaml\`](spec/openapi.yaml) (Teleleo API ${spec.info.version}). Types are exported from the package root.`,
+    '',
+    'Every request sends the API key in the `auth-key` header. Use an organization API key (`tlk_...`): create it in the Teleleo cabinet, in the team settings of the organization (API keys), with a role - `owner`, `admin`, `member` or `viewer` - that decides which methods it may call. The legacy user key (Settings - API key) is deprecated and will be removed in API v2. An organization API key may make 600 reads (GET) and 120 writes (other methods) a minute; see [Authentication](README.md#authentication) and [Rate limits](README.md#rate-limits).',
   ];
   for (const [prop, [, tag]] of Object.entries(RESOURCES)) {
     out.push(

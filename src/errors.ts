@@ -81,10 +81,14 @@ export class APIStatusError extends APIError {
 /** 400: the request is invalid. */
 export class BadRequestError extends APIStatusError {}
 
-/** 401: the API key is missing or unknown, or the account is not active. */
+/** 401: the API key is missing, unknown, revoked or expired, or the account is not active. */
 export class AuthenticationError extends APIStatusError {}
 
-/** 403: the request is outside the public API, or a field is not allowed. */
+/**
+ * 403: the request is outside the public API (`PUBLIC_API_ROUTE_FORBIDDEN`), a field is not allowed, or the
+ * role of the organization API key does not have the capability the method needs
+ * (`ORGANIZATION_CAPABILITY_FORBIDDEN`).
+ */
 export class PermissionDeniedError extends APIStatusError {}
 
 /**
@@ -98,7 +102,11 @@ export class NotFoundError extends APIStatusError {}
 /** 409: the request conflicts with the current state. */
 export class ConflictError extends APIStatusError {}
 
-/** 429: too many requests. */
+/**
+ * 429: too many requests. An organization API key over its budget for the minute answers
+ * `ORGANIZATION_API_KEY_RATE_LIMIT_EXCEEDED` with a `Retry-After` header; the client waits that long and
+ * repeats the request within `maxRetries` before it throws this error.
+ */
 export class RateLimitError extends APIStatusError {}
 
 /** 5xx: a failure on the Teleleo side. Retry later and quote `requestId` if it persists. */

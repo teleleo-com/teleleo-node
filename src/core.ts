@@ -34,7 +34,11 @@ const NOT_SENT_CODES = new Set([
 ]);
 
 export interface ClientOptions {
-  /** The API key from the Teleleo cabinet (Settings - API key). Defaults to `process.env.TELELEO_API_KEY`. */
+  /**
+   * The organization API key (`tlk_...`), created in the Teleleo cabinet in the team settings of the
+   * organization (API keys); sent in the `auth-key` header. The legacy user key (Settings - API key) still
+   * works but is deprecated and will be removed in API v2. Defaults to `process.env.TELELEO_API_KEY`.
+   */
   apiKey?: string | undefined;
   /** Defaults to `process.env.TELELEO_BASE_URL`, then to `https://app.teleleo.com/react_api`. */
   baseURL?: string | undefined;
@@ -114,7 +118,7 @@ export class BaseClient {
     if (!apiKey) {
       throw new TeleleoError(
         'The API key is not set: pass apiKey to the client or set the TELELEO_API_KEY environment variable. ' +
-          'The key is in the Teleleo cabinet, Settings - API key.',
+          'Create an organization API key in the Teleleo cabinet, in the team settings of the organization.',
       );
     }
     const fetchImpl = options.fetch ?? globalThis.fetch;
