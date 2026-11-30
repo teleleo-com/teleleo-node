@@ -1,6 +1,6 @@
 {
   "name": "teleleo",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "The official TypeScript and JavaScript library for the Teleleo API: SMS, calls, USSD and modem control",
   "keywords": [
     "teleleo",

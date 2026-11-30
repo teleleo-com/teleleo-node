@@ -2,6 +2,33 @@
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versions follow [semver](https://semver.org/).
 
+## [0.3.0] - 2026-12-02
+
+Supports Teleleo API 1.3.0: 87 operations.
+
+### Added
+
+- `plans.getCatalog(params?)` (`GET /plan`): the prices of Teleleo in GBP (default) or EUR (`currency`), the subscriptions of the cabinet and the products of the store, with the `PlanCatalog`, `PlanSubscription` and `PlanProduct` types. Prices are decimal strings (`'10.00'`). It needs no API key: `new Teleleo({ apiKey: null })` makes a client without a key, even when `TELELEO_API_KEY` is set, and any other method of that client throws `TeleleoError` before anything is sent.
+- `dongles.updateWifiIsolation(dongleId, { is_enabled })` (`PUT /dongle/{dongle_id}/setting/wifi-isolation`) and `dongles.updateUsbGateway(dongleId, { is_enabled })` (`PUT /dongle/{dongle_id}/setting/usb-gateway`), from modem firmware 5.1.0. `dongle_setting` carries `is_wifi_isolation_enabled` and `is_usb_gateway_enabled`.
+- `is_lifetime` on `Dongle` and `DongleListItem`: the modem has a lifetime subscription.
+- Modems from `dongles.get()` and `dongles.update()` carry `dongle_setting`, `public_vpn_server` and `public_vpn_endpoint`, as in `dongles.list()`.
+- README sections Plans and prices and Subscription, and `examples/plans.ts`.
+
+### Changed
+
+- `ClientOptions.apiKey` takes `null`, and `client.apiKey` is `string | null`: it is `null` only for a client made with `apiKey: null`. Without `apiKey` and without `TELELEO_API_KEY` the constructor still throws.
+- The API works only for modems with an active subscription; a trial counts as one. A method that names a modem without one throws `BadRequestError` with `BILLING_ERROR_IDENTIFIER_DONGLE_SUBSCRIPTION_NOT_ACTIVE`, and so does every method but `dongles.list()`, `dongles.get()` and `plans.getCatalog()` when no modem of the organization has one. Lists leave out the objects of modems without a subscription. Reading, rebooting, the Wi-Fi hotspot, switching a function off and deleting need the subscription too. The mailing methods throw this code instead of `MAILING_MANAGEMENT_DONGLE_TARIFF_INVALID`, and `calls.create()` and `sms.update()` throw it (a `BadRequestError`) instead of `NotFoundError` with `DONGLE_ERROR_DONGLE_NOT_FOUND`.
+- The legacy user key spends the request budget of its owner, 1200 requests a minute shared with the cabinet and the app, on most methods. Over it a method throws `RateLimitError` with `RATE_LIMIT_EXCEEDED`, after the client waited for `Retry-After` within `maxRetries`, as for the organization API key.
+- `callback_url` of `sms.send()` and `params.url` of a redirection of type 4 or 5 must be an http or https URL of a public host, otherwise `BadRequestError` with `SMS_ERROR_IDENTIFIER_INVALID_CALLBACK_URL` or `PARAMS_NOT_VALID_EXCEPTION`. An e-mail address of a redirection with a control character in it is refused with `PARAMS_NOT_VALID_EXCEPTION`.
+- `dongles.get()` and `dongles.update()` with the legacy user key of an account that is not active throw `AuthenticationError` with `UNAUTHORIZED_EXCEPTION` instead of `USER_NOT_ACTIVE`.
+
+### Fixed
+
+- `withOptions({ apiKey: undefined })` keeps the key of the client. It used to read `TELELEO_API_KEY` again, so a copy could get another key or none.
+- Modems from `dongles.get()` and `dongles.update()` carry the real `sms_outgoing`, `sms_incoming`, `call_outgoing`, `call_incoming` and `is_wifi_extender_processing`; they were always `0` and `false`.
+- `dongles.update()` with an empty `name`, a `name` longer than 255 characters or a `number` longer than 50 throws `BadRequestError` with `REQUEST_VALIDATION_EXCEPTION`, as its doc comment says, instead of `DONGLE_ERROR_ERROR_WHILE_SAVING`. Its doc comment names `DONGLE_ERROR_CALL_SCENARIO_NOT_REMOVED`.
+- A modem is `DongleOnlineStatus.UPDATING`, and sending refused with `DONGLE_FIRMWARE_UPDATING_EXCEPTION`, only while it installs a firmware update, no longer from the moment a new firmware is assigned to it.
+
 ## [0.2.0] - 2026-11-30
 
 Supports Teleleo API 1.2.0: 84 operations.
