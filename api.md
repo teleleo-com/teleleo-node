@@ -12,7 +12,7 @@ Modems of the account and their commands: reboot, Wi-Fi, Wi-Fi extender, number,
 |---|---|---|---|
 | `list(params?)` | `GET /dongle` | `PagePromise<DongleListItem>` | List modems |
 | `reboot(dongleId)` | `POST /dongle/{dongle_id}/reboot` | `Promise<boolean>` | Reboot modem |
-| `listWifiClients(dongleId)` | `GET /dongle/{dongle_id}/wifi/clients` | `Promise<DongleWifiClientList>` | List devices on modem Wi-Fi |
+| `getWifiClients(dongleId)` | `GET /dongle/{dongle_id}/wifi/clients` | `Promise<DongleWifiClientList>` | List devices on modem Wi-Fi |
 | `enableWifi(dongleId)` | `POST /dongle/{dongle_id}/wifi/enable` | `Promise<boolean>` | Enable modem Wi-Fi |
 | `disableWifi(dongleId)` | `POST /dongle/{dongle_id}/wifi/disable` | `Promise<boolean>` | Disable modem Wi-Fi |
 | `setWifiCredentials(dongleId, params)` | `POST /dongle/{dongle_id}/wifi/credentials` | `Promise<boolean>` | Set modem Wi-Fi credentials |

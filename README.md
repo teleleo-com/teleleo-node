@@ -90,7 +90,7 @@ const info = await client.dongles.getNetworkInfo(1234);
 console.log(info.current_network_name, info.network_type, info.is_roaming);
 
 // Devices on the modem Wi-Fi; needs modem firmware 4.5.8 or later (firmware_version in dongles.list()).
-const wifi = await client.dongles.listWifiClients(1234);
+const wifi = await client.dongles.getWifiClients(1234);
 for (const device of wifi.clients) console.log(device.mac, device.ip, device.hostname);
 ```
 

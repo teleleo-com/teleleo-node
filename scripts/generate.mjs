@@ -51,7 +51,7 @@ const OPERATIONS = {
   getDongleNetworkInfo: ['dongles', 'getNetworkInfo'],
   getDongleSimIdentifiers: ['dongles', 'getSimIdentifiers'],
   listDongleStatistics: ['dongles', 'listStatistics'],
-  getDongleWifiClients: ['dongles', 'listWifiClients'],
+  getDongleWifiClients: ['dongles', 'getWifiClients'],
   listSms: ['sms', 'list'],
   listDongleSms: ['sms', 'listForDongle'],
   getSms: ['sms', 'get'],

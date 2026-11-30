@@ -73,7 +73,7 @@ export class DonglesResource extends APIResource {
    *
    * Error codes (`errorMessage`): REQUEST_VALIDATION_EXCEPTION, DONGLE_NOT_FOUND_EXCEPTION, DONGLE_WIFI_CLIENT_LIST_DONGLE_OFFLINE_EXCEPTION, DONGLE_WIFI_CLIENT_LIST_DONGLE_BUSY_EXCEPTION, DONGLE_WIFI_CLIENT_LIST_NOT_SUPPORTED_EXCEPTION, DONGLE_WIFI_CLIENT_LIST_DONGLE_UNAVAILABLE_EXCEPTION.
    */
-  listWifiClients(dongleId: number, options?: RequestOptions): Promise<DongleWifiClientList> {
+  getWifiClients(dongleId: number, options?: RequestOptions): Promise<DongleWifiClientList> {
     return this._client
       .request('GET', `/dongle/${pathParam(dongleId)}/wifi/clients`, { options })
       .then((data) => data as DongleWifiClientList);

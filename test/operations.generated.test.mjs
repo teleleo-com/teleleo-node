@@ -786,7 +786,7 @@ const CASES = [
   },
   {
     resource: 'dongles',
-    method: 'listWifiClients',
+    method: 'getWifiClients',
     args: [1047],
     http: 'GET',
     path: '/dongle/1047/wifi/clients',
