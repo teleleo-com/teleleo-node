@@ -13,7 +13,7 @@ export class CallsResource extends APIResource {
    *
    * Calls of the account, newest first by default. Both the caller and the receiver filters match a fragment of the number.
    *
-   * Error codes (`errorMessage`): REQUEST_VALIDATION_EXCEPTION, PARSING_DATE_TIME_EXCEPTION.
+   * Error codes (`errorMessage`): REQUEST_VALIDATION_EXCEPTION, PARSING_DATE_TIME_EXCEPTION, BILLING_ERROR_IDENTIFIER_DONGLE_SUBSCRIPTION_NOT_ACTIVE.
    *
    * Capability the role of an organization API key needs: `call.view`.
    */
@@ -49,7 +49,7 @@ export class CallsResource extends APIResource {
    *
    * @param callId - Identifier in the path
    *
-   * Error codes (`errorMessage`): REQUEST_VALIDATION_EXCEPTION, CALL_TRANSCRIPT_NOT_FOUND_EXCEPTION.
+   * Error codes (`errorMessage`): REQUEST_VALIDATION_EXCEPTION, CALL_TRANSCRIPT_NOT_FOUND_EXCEPTION, BILLING_ERROR_IDENTIFIER_DONGLE_SUBSCRIPTION_NOT_ACTIVE.
    *
    * Capability the role of an organization API key needs: `call.view`.
    */
@@ -66,7 +66,7 @@ export class CallsResource extends APIResource {
    *
    * @param dongleId - Identifier in the path
    *
-   * Error codes (`errorMessage`): DONGLE_ERROR_DONGLE_NOT_FOUND, CALL_ERROR_IDENTIFIER_EMPTY_FIELDS, CALL_ERROR_INVALID_RECEIVER_NUMBER, CONTACT_ERROR_IDENTIFIER_CONTACT_NOT_FOUND.
+   * Error codes (`errorMessage`): DONGLE_ERROR_DONGLE_NOT_FOUND, CALL_ERROR_IDENTIFIER_EMPTY_FIELDS, CALL_ERROR_INVALID_RECEIVER_NUMBER, CONTACT_ERROR_IDENTIFIER_CONTACT_NOT_FOUND, BILLING_ERROR_IDENTIFIER_DONGLE_SUBSCRIPTION_NOT_ACTIVE.
    *
    * Capability the role of an organization API key needs: `call.make`.
    */
@@ -87,7 +87,7 @@ export class CallsResource extends APIResource {
    * @param dongleId - Identifier in the path
    * @param callId - Identifier in the path
    *
-   * Error codes (`errorMessage`): CALL_ERROR_ERROR_CALL_NOT_FOUND.
+   * Error codes (`errorMessage`): CALL_ERROR_ERROR_CALL_NOT_FOUND, BILLING_ERROR_IDENTIFIER_DONGLE_SUBSCRIPTION_NOT_ACTIVE.
    *
    * Capability the role of an organization API key needs: `call.view`.
    */
@@ -105,7 +105,7 @@ export class CallsResource extends APIResource {
    * @param dongleId - Identifier in the path
    * @param callId - Identifier in the path
    *
-   * Error codes (`errorMessage`): CALL_ERROR_ERROR_CALL_NOT_FOUND.
+   * Error codes (`errorMessage`): CALL_ERROR_ERROR_CALL_NOT_FOUND, BILLING_ERROR_IDENTIFIER_DONGLE_SUBSCRIPTION_NOT_ACTIVE.
    *
    * Capability the role of an organization API key needs: `call.make`.
    */

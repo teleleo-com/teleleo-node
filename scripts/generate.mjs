@@ -32,6 +32,7 @@ const RESOURCES = {
   socksProxies: ['SocksProxies', 'DongleSocksProxy', 'socks-proxies'],
   sipUsers: ['SipUsers', 'Sip', 'sip-users'],
   files: ['Files', 'File', 'files'],
+  plans: ['Plans', 'Plan', 'plans'],
 };
 
 // operationId -> [client property, method name]. Every operation of the spec must be listed.
@@ -47,6 +48,8 @@ const OPERATIONS = {
   disableDongleWifiExtender: ['dongles', 'disableWifiExtender'],
   scanDongleWifiNetworks: ['dongles', 'scanWifiNetworks'],
   updateDongleOfflineNotification: ['dongles', 'updateOfflineNotification'],
+  updateDongleWifiIsolation: ['dongles', 'updateWifiIsolation'],
+  updateDongleUsbGateway: ['dongles', 'updateUsbGateway'],
   setDongleNumber: ['dongles', 'setNumber'],
   getDongleNetworkInfo: ['dongles', 'getNetworkInfo'],
   getDongleSimIdentifiers: ['dongles', 'getSimIdentifiers'],
@@ -120,6 +123,7 @@ const OPERATIONS = {
   getTmpFile: ['files', 'downloadTmp'],
   uploadTmpFile: ['files', 'uploadTmp'],
   generateSpeech: ['files', 'generateSpeech'],
+  getPlanList: ['plans', 'getCatalog'],
 };
 
 const WRAPPER_MODEL_NAMES = { ContactImportResponse: 'ContactImportResult' };

@@ -45,7 +45,9 @@ export interface RedirectionConditionParam {}
  * Other keys are stored as sent and returned as is.
  */
 export interface RedirectionParamsParam {
-  /** One e-mail address to deliver to (types 1 and 2). */
+  /**
+   * One e-mail address to deliver to (types 1 and 2); an address with a control character, such as a line break, is refused.
+   */
   email?: string;
   /** E-mail addresses to deliver to (types 1 and 2); each must be a valid address. */
   emails?: ReadonlyArray<string>;
@@ -57,7 +59,9 @@ export interface RedirectionParamsParam {
   auto_reply_message?: string;
   /** Optional text stored with the redirection. */
   forwarding_message?: string;
-  /** URL that receives the event (types 4 and 5, required). */
+  /**
+   * URL that receives the event (types 4 and 5, required); an http or https URL of a public host, so an address of a private network, a single-label or internal name and any other scheme are refused.
+   */
   url?: string;
 }
 
@@ -208,7 +212,7 @@ export interface DonglesListParams {
   /** Filter by dongle active flag */
   is_active?: boolean;
   /**
-   * Short mode: only dongle_id, name, number, is_trial, is_tariff_package_active, dongle_online_status, dongle_online_error_code_id, dongle_call_type_id and is_wifi_extender_processing per modem; the cheapest call, also fit to check that the key works.
+   * Short mode: only dongle_id, name, number, is_trial, is_tariff_package_active, is_lifetime, dongle_online_status, dongle_online_error_code_id, dongle_call_type_id and is_wifi_extender_processing per modem; the cheapest call, also fit to check that the key works.
    */
   is_short?: boolean;
   /** Filter by an active subscription. */
@@ -437,7 +441,9 @@ export interface SmsSendParams {
    * When to send the SMS, in UTC: `YYYY-MM-DD hh:mm:ss` (for example 2023-01-01 11:11:11), without a T, an offset or fractional seconds. Omitted, null or an empty string sends now. A value in another format is refused with error_message PARSING_DATE_TIME_EXCEPTION.
    */
   scheduled_at?: string | Date | null;
-  /** Optional callback URL for status updates */
+  /**
+   * Optional callback URL for status updates; an http or https URL of a public host, so an address of a private network, a single-label or internal name and any other scheme are a 400 SMS_ERROR_IDENTIFIER_INVALID_CALLBACK_URL.
+   */
   callback_url?: string;
 }
 
@@ -608,6 +614,22 @@ export interface DonglesUpdateOfflineNotificationParams {
   is_enabled: boolean;
 }
 
+/** Parameters of `client.dongles.updateWifiIsolation()`. */
+export interface DonglesUpdateWifiIsolationParams {
+  /**
+   * Isolate (true) or not (false) the devices on the Wi-Fi of the modem from each other and from the computer on USB
+   */
+  is_enabled: boolean;
+}
+
+/** Parameters of `client.dongles.updateUsbGateway()`. */
+export interface DonglesUpdateUsbGatewayParams {
+  /**
+   * True: the computer on USB goes online through the modem, with its default route and DNS. False (the default): the modem gives the computer an address only, without a gateway and DNS, and the computer keeps its own uplink.
+   */
+  is_enabled: boolean;
+}
+
 /** Parameters of `client.dongles.setNumber()`. */
 export interface DonglesSetNumberParams {
   /** Phone number in international format. */
@@ -673,7 +695,9 @@ export interface SmsListParams {
 
 /** Parameters of `client.dongles.update()`. */
 export interface DonglesUpdateParams {
-  /** Display name of the modem. */
+  /**
+   * Display name of the modem; an empty name, or one of spaces only, answers 400 REQUEST_VALIDATION_EXCEPTION.
+   */
   name?: string;
   /**
    * Phone number of the SIM in international format. Omit the field to keep the current number: null does not clear it.
@@ -764,4 +788,10 @@ export interface FilesGenerateSpeechParams {
   text: string;
   voice: 'onyx' | 'echo' | 'shimmer' | 'nova';
   language: 'en-GB' | 'it-IT' | 'tr-TR' | 'de-DE' | 'es-ES' | 'pt-PT' | 'fr-FR';
+}
+
+/** Parameters of `client.plans.getCatalog()`. */
+export interface PlansGetCatalogParams {
+  /** The currency of the prices. Any other value answers 400 PLAN_CURRENCY_NOT_SUPPORTED. */
+  currency?: 'GBP' | 'EUR';
 }

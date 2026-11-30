@@ -916,15 +916,53 @@ const CASES = [
   },
   {
     resource: 'dongles',
-    method: 'setNumber',
+    method: 'updateWifiIsolation',
     args: [
       1055,
+      {
+        is_enabled: true,
+      },
+    ],
+    http: 'PUT',
+    path: '/dongle/1055/setting/wifi-isolation',
+    response: {
+      data: {
+        status: true,
+      },
+    },
+    kind: 'status',
+    bodyKeys: ['is_enabled'],
+  },
+  {
+    resource: 'dongles',
+    method: 'updateUsbGateway',
+    args: [
+      1056,
+      {
+        is_enabled: true,
+      },
+    ],
+    http: 'PUT',
+    path: '/dongle/1056/setting/usb-gateway',
+    response: {
+      data: {
+        status: true,
+      },
+    },
+    kind: 'status',
+    bodyKeys: ['is_enabled'],
+  },
+  {
+    resource: 'dongles',
+    method: 'setNumber',
+    args: [
+      1057,
       {
         number: 'x',
       },
     ],
     http: 'PUT',
-    path: '/dongle/1055/number',
+    path: '/dongle/1057/number',
     response: {
       data: {
         status: true,
@@ -936,9 +974,9 @@ const CASES = [
   {
     resource: 'publicVpn',
     method: 'enable',
-    args: [1056],
+    args: [1058],
     http: 'POST',
-    path: '/dongle/1056/public-vpn/enable',
+    path: '/dongle/1058/public-vpn/enable',
     response: {
       data: {
         status: true,
@@ -950,9 +988,9 @@ const CASES = [
   {
     resource: 'publicVpn',
     method: 'disable',
-    args: [1057],
+    args: [1059],
     http: 'POST',
-    path: '/dongle/1057/public-vpn/disable',
+    path: '/dongle/1059/public-vpn/disable',
     response: {
       data: {
         status: true,
@@ -964,9 +1002,9 @@ const CASES = [
   {
     resource: 'publicVpn',
     method: 'refreshPassword',
-    args: [1058],
+    args: [1060],
     http: 'POST',
-    path: '/dongle/1058/public-vpn/refresh-password',
+    path: '/dongle/1060/public-vpn/refresh-password',
     response: {
       data: {
         status: true,
@@ -1027,9 +1065,9 @@ const CASES = [
   {
     resource: 'socksProxies',
     method: 'get',
-    args: [1062],
+    args: [1064],
     http: 'GET',
-    path: '/dongle-socks-proxy/1062',
+    path: '/dongle-socks-proxy/1064',
     response: {
       data: {
         ok: 1,
@@ -1042,14 +1080,14 @@ const CASES = [
     resource: 'socksProxies',
     method: 'update',
     args: [
-      1063,
+      1065,
       {
         password: 'x',
         allowed_ips: ['x'],
       },
     ],
     http: 'PUT',
-    path: '/dongle-socks-proxy/1063',
+    path: '/dongle-socks-proxy/1065',
     response: {
       data: {
         ok: 1,
@@ -1061,9 +1099,9 @@ const CASES = [
   {
     resource: 'socksProxies',
     method: 'delete',
-    args: [1064],
+    args: [1066],
     http: 'DELETE',
-    path: '/dongle-socks-proxy/1064',
+    path: '/dongle-socks-proxy/1066',
     response: {
       data: {
         status: true,
@@ -1075,9 +1113,9 @@ const CASES = [
   {
     resource: 'files',
     method: 'download',
-    args: [1065],
+    args: [1067],
     http: 'GET',
-    path: '/file/1065',
+    path: '/file/1067',
     response: null,
     kind: 'bytes',
     bodyKeys: [],
@@ -1110,9 +1148,9 @@ const CASES = [
   {
     resource: 'dongles',
     method: 'get',
-    args: [1068],
+    args: [1070],
     http: 'GET',
-    path: '/dongle/1068',
+    path: '/dongle/1070',
     response: {
       data: {
         ok: 1,
@@ -1124,9 +1162,9 @@ const CASES = [
   {
     resource: 'dongles',
     method: 'update',
-    args: [1069],
+    args: [1071],
     http: 'PUT',
-    path: '/dongle/1069',
+    path: '/dongle/1071',
     response: {
       data: {
         ok: 1,
@@ -1138,9 +1176,9 @@ const CASES = [
   {
     resource: 'sms',
     method: 'listForDongle',
-    args: [1070],
+    args: [1072],
     http: 'GET',
-    path: '/dongle/1070/sms',
+    path: '/dongle/1072/sms',
     response: {
       data: {
         smses: [{}],
@@ -1153,9 +1191,9 @@ const CASES = [
   {
     resource: 'sms',
     method: 'get',
-    args: [1071, 1071],
+    args: [1073, 1073],
     http: 'GET',
-    path: '/dongle/1071/sms/1071',
+    path: '/dongle/1073/sms/1073',
     response: {
       data: {
         ok: 1,
@@ -1167,9 +1205,9 @@ const CASES = [
   {
     resource: 'sms',
     method: 'update',
-    args: [1072, 1072],
+    args: [1074, 1074],
     http: 'PUT',
-    path: '/dongle/1072/sms/1072',
+    path: '/dongle/1074/sms/1074',
     response: {
       data: {
         ok: 1,
@@ -1181,9 +1219,9 @@ const CASES = [
   {
     resource: 'sms',
     method: 'delete',
-    args: [1073, 1073],
+    args: [1075, 1075],
     http: 'DELETE',
-    path: '/dongle/1073/sms/1073',
+    path: '/dongle/1075/sms/1075',
     response: {
       data: null,
     },
@@ -1193,9 +1231,9 @@ const CASES = [
   {
     resource: 'calls',
     method: 'create',
-    args: [1074],
+    args: [1076],
     http: 'POST',
-    path: '/dongle/1074/call',
+    path: '/dongle/1076/call',
     response: {
       data: {
         ok: 1,
@@ -1207,9 +1245,9 @@ const CASES = [
   {
     resource: 'calls',
     method: 'get',
-    args: [1075, 1075],
+    args: [1077, 1077],
     http: 'GET',
-    path: '/dongle/1075/call/1075',
+    path: '/dongle/1077/call/1077',
     response: {
       data: {
         ok: 1,
@@ -1221,9 +1259,9 @@ const CASES = [
   {
     resource: 'calls',
     method: 'delete',
-    args: [1076, 1076],
+    args: [1078, 1078],
     http: 'DELETE',
-    path: '/dongle/1076/call/1076',
+    path: '/dongle/1078/call/1078',
     response: {
       data: null,
     },
@@ -1233,9 +1271,9 @@ const CASES = [
   {
     resource: 'dongles',
     method: 'getNetworkInfo',
-    args: [1077],
+    args: [1079],
     http: 'POST',
-    path: '/dongle/1077/mobile-network-info',
+    path: '/dongle/1079/mobile-network-info',
     response: {
       data: {
         result: {
@@ -1249,9 +1287,9 @@ const CASES = [
   {
     resource: 'dongles',
     method: 'getSimIdentifiers',
-    args: [1078],
+    args: [1080],
     http: 'POST',
-    path: '/dongle/1078/mobile-network-ids',
+    path: '/dongle/1080/mobile-network-ids',
     response: {
       data: {
         result: {
@@ -1279,9 +1317,9 @@ const CASES = [
   {
     resource: 'sipUsers',
     method: 'get',
-    args: [1080],
+    args: [1082],
     http: 'GET',
-    path: '/sip-user/1080',
+    path: '/sip-user/1082',
     response: {
       data: {
         ok: 1,
@@ -1293,9 +1331,9 @@ const CASES = [
   {
     resource: 'dongles',
     method: 'listStatistics',
-    args: [1081],
+    args: [1083],
     http: 'GET',
-    path: '/dongle/1081/statistic',
+    path: '/dongle/1083/statistic',
     response: {
       data: [{}],
     },
@@ -1340,6 +1378,20 @@ const CASES = [
     },
     kind: 'model',
     bodyKeys: ['text', 'voice', 'language'],
+  },
+  {
+    resource: 'plans',
+    method: 'getCatalog',
+    args: [],
+    http: 'GET',
+    path: '/plan',
+    response: {
+      data: {
+        ok: 1,
+      },
+    },
+    kind: 'model',
+    bodyKeys: [],
   },
 ];
 
@@ -1399,5 +1451,5 @@ for (const c of CASES) {
 }
 
 test('every operation is covered', () => {
-  assert.equal(CASES.length, 84);
+  assert.equal(CASES.length, 87);
 });

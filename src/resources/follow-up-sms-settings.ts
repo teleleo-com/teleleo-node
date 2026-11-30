@@ -17,7 +17,7 @@ export class FollowUpSmsSettingsResource extends APIResource {
    *
    * Follow-up SMS settings of the account: the SMS a modem sends to a caller after a call. Newest first by default (the id descending).
    *
-   * Error codes (`errorMessage`): REQUEST_VALIDATION_EXCEPTION.
+   * Error codes (`errorMessage`): REQUEST_VALIDATION_EXCEPTION, BILLING_ERROR_IDENTIFIER_DONGLE_SUBSCRIPTION_NOT_ACTIVE.
    *
    * Capability the role of an organization API key needs: `automation.view`.
    */
@@ -70,7 +70,7 @@ export class FollowUpSmsSettingsResource extends APIResource {
    *
    * @param followUpSmsSettingId - Follow Up Sms Setting ID
    *
-   * Error codes (`errorMessage`): REQUEST_VALIDATION_EXCEPTION, FOLLOW_UP_SMS_SETTING_NOT_FOUND_EXCEPTION.
+   * Error codes (`errorMessage`): REQUEST_VALIDATION_EXCEPTION, FOLLOW_UP_SMS_SETTING_NOT_FOUND_EXCEPTION, BILLING_ERROR_IDENTIFIER_DONGLE_SUBSCRIPTION_NOT_ACTIVE.
    *
    * Capability the role of an organization API key needs: `automation.view`.
    */

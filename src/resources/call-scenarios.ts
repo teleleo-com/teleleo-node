@@ -17,7 +17,7 @@ export class CallScenariosResource extends APIResource {
    *
    * Call scenarios of the account: what a modem plays to incoming callers. Newest first by default (created_at descending, then the id descending).
    *
-   * Error codes (`errorMessage`): REQUEST_VALIDATION_EXCEPTION, PARSING_DATE_TIME_EXCEPTION.
+   * Error codes (`errorMessage`): REQUEST_VALIDATION_EXCEPTION, PARSING_DATE_TIME_EXCEPTION, BILLING_ERROR_IDENTIFIER_DONGLE_SUBSCRIPTION_NOT_ACTIVE.
    *
    * Capability the role of an organization API key needs: `automation.view`.
    */
@@ -75,7 +75,7 @@ export class CallScenariosResource extends APIResource {
    *
    * @param callScenarioId - Call scenario id
    *
-   * Error codes (`errorMessage`): REQUEST_VALIDATION_EXCEPTION, CALL_SCENARIO_NOT_FOUND_EXCEPTION.
+   * Error codes (`errorMessage`): REQUEST_VALIDATION_EXCEPTION, CALL_SCENARIO_NOT_FOUND_EXCEPTION, BILLING_ERROR_IDENTIFIER_DONGLE_SUBSCRIPTION_NOT_ACTIVE.
    *
    * Capability the role of an organization API key needs: `automation.view`.
    */
@@ -125,7 +125,7 @@ export class CallScenariosResource extends APIResource {
    *
    * @param callScenarioId - Identifier in the path
    *
-   * Error codes (`errorMessage`): REQUEST_VALIDATION_EXCEPTION, CALL_SCENARIO_NOT_FOUND_EXCEPTION, CALL_SCENARIO_MANAGEMENT_DONGLE_UNAVAILABLE_EXCEPTION, CALL_SCENARIO_MANAGEMENT_VERSION_CONFLICT_EXCEPTION.
+   * Error codes (`errorMessage`): REQUEST_VALIDATION_EXCEPTION, CALL_SCENARIO_NOT_FOUND_EXCEPTION, CALL_SCENARIO_MANAGEMENT_DONGLE_UNAVAILABLE_EXCEPTION, CALL_SCENARIO_MANAGEMENT_VERSION_CONFLICT_EXCEPTION, BILLING_ERROR_IDENTIFIER_DONGLE_SUBSCRIPTION_NOT_ACTIVE.
    *
    * Capability the role of an organization API key needs: `automation.manage`.
    */
