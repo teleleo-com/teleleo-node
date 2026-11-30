@@ -16,6 +16,8 @@ export class UssdResource extends APIResource {
    * @param dongleId - Identifier in the path
    *
    * Error codes (`errorMessage`): REQUEST_VALIDATION_EXCEPTION, DONGLE_NOT_FOUND_EXCEPTION.
+   *
+   * Capability the role of an organization API key needs: `device.manage`.
    */
   list(dongleId: number, params: UssdListParams = {}, options?: RequestOptions): PagePromise<Ussd> {
     return this._client.getPage<Ussd>(`/dongle/${pathParam(dongleId)}/ussd`, {
@@ -33,6 +35,8 @@ export class UssdResource extends APIResource {
    * @param dongleId - Identifier in the path
    *
    * Error codes (`errorMessage`): REQUEST_VALIDATION_EXCEPTION, DONGLE_NOT_FOUND_EXCEPTION, USSD_INVALID_COMMAND_FORMAT_EXCEPTION, BILLING_ERROR_IDENTIFIER_DONGLE_SUBSCRIPTION_NOT_ACTIVE, USSD_LAST_USSD_NOT_PROCESSED_EXCEPTION, DONGLE_FIRMWARE_UPDATING_EXCEPTION.
+   *
+   * Capability the role of an organization API key needs: `device.manage`.
    */
   send(dongleId: number, params: UssdSendParams, options?: RequestOptions): Promise<Ussd> {
     return this._client
@@ -49,6 +53,8 @@ export class UssdResource extends APIResource {
    * @param ussdId - Identifier in the path
    *
    * Error codes (`errorMessage`): REQUEST_VALIDATION_EXCEPTION, DONGLE_NOT_FOUND_EXCEPTION, USSD_NOT_FOUND_EXCEPTION.
+   *
+   * Capability the role of an organization API key needs: `device.manage`.
    */
   get(dongleId: number, ussdId: number, options?: RequestOptions): Promise<Ussd> {
     return this._client
@@ -65,6 +71,8 @@ export class UssdResource extends APIResource {
    * @param ussdId - Identifier in the path
    *
    * Error codes (`errorMessage`): REQUEST_VALIDATION_EXCEPTION, DONGLE_NOT_FOUND_EXCEPTION, USSD_NOT_FOUND_EXCEPTION.
+   *
+   * Capability the role of an organization API key needs: `device.manage`.
    */
   delete(dongleId: number, ussdId: number, options?: RequestOptions): Promise<boolean> {
     return this._client
@@ -80,6 +88,8 @@ export class UssdResource extends APIResource {
    * @param dongleId - Identifier in the path
    *
    * Error codes (`errorMessage`): REQUEST_VALIDATION_EXCEPTION, DONGLE_NOT_FOUND_EXCEPTION.
+   *
+   * Capability the role of an organization API key needs: `device.manage`.
    */
   deleteAll(dongleId: number, options?: RequestOptions): Promise<boolean> {
     return this._client.request('DELETE', `/dongle/${pathParam(dongleId)}/ussds`, { options }).then(asStatus);

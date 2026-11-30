@@ -18,6 +18,8 @@ export class RedirectionsResource extends APIResource {
    * Redirection rules of the account: forwarding of incoming SMS and calls, auto replies and HTTP callbacks. Newest first by default (created_at descending, then the id descending).
    *
    * Error codes (`errorMessage`): REQUEST_VALIDATION_EXCEPTION, PARSING_DATE_TIME_EXCEPTION.
+   *
+   * Capability the role of an organization API key needs: `automation.view`.
    */
   list(params: RedirectionsListParams = {}, options?: RequestOptions): PagePromise<Redirection> {
     return this._client.getPage<Redirection>('/redirection', {
@@ -45,6 +47,8 @@ export class RedirectionsResource extends APIResource {
    * Creates a redirection rule; condition and params are checked on save (see RedirectionCondition and RedirectionParams).
    *
    * Error codes (`errorMessage`): REQUEST_VALIDATION_EXCEPTION, PARAMS_NOT_VALID_EXCEPTION, CONDITION_NOT_VALID_EXCEPTION, DONGLE_NOT_FOUND, BILLING_ERROR_IDENTIFIER_DONGLE_SUBSCRIPTION_NOT_ACTIVE, SMS_ERROR_IDENTIFIER_EMPTY_MESSAGE.
+   *
+   * Capability the role of an organization API key needs: `automation.manage`.
    */
   create(params: RedirectionsCreateParams, options?: RequestOptions): Promise<Redirection> {
     return this._client
@@ -68,6 +72,8 @@ export class RedirectionsResource extends APIResource {
    * @param redirectionId - Identifier in the path
    *
    * Error codes (`errorMessage`): REQUEST_VALIDATION_EXCEPTION, REDIRECTION_NOT_FOUND_EXCEPTION.
+   *
+   * Capability the role of an organization API key needs: `automation.view`.
    */
   get(redirectionId: number, options?: RequestOptions): Promise<Redirection> {
     return this._client
@@ -83,6 +89,8 @@ export class RedirectionsResource extends APIResource {
    * @param redirectionId - Identifier in the path
    *
    * Error codes (`errorMessage`): REQUEST_VALIDATION_EXCEPTION, REDIRECTION_NOT_FOUND_EXCEPTION, PARAMS_NOT_VALID_EXCEPTION, CONDITION_NOT_VALID_EXCEPTION, DONGLE_NOT_FOUND, BILLING_ERROR_IDENTIFIER_DONGLE_SUBSCRIPTION_NOT_ACTIVE, SMS_ERROR_IDENTIFIER_EMPTY_MESSAGE.
+   *
+   * Capability the role of an organization API key needs: `automation.manage`.
    */
   update(
     redirectionId: number,
@@ -110,6 +118,8 @@ export class RedirectionsResource extends APIResource {
    * @param redirectionId - Identifier in the path
    *
    * Error codes (`errorMessage`): REQUEST_VALIDATION_EXCEPTION, REDIRECTION_NOT_FOUND_EXCEPTION.
+   *
+   * Capability the role of an organization API key needs: `automation.manage`.
    */
   delete(redirectionId: number, options?: RequestOptions): Promise<boolean> {
     return this._client

@@ -24,6 +24,8 @@ export class SmsResource extends APIResource {
    * @param dongleId - ID of the dongle
    *
    * Error codes (`errorMessage`): REQUEST_VALIDATION_EXCEPTION, PARSING_DATE_TIME_EXCEPTION, DONGLE_NOT_FOUND_EXCEPTION, SMS_ERROR_INVALID_RECEIVER_NUMBER, SMS_ERROR_IDENTIFIER_INVALID_CALLBACK_URL, BILLING_ERROR_IDENTIFIER_DONGLE_SUBSCRIPTION_NOT_ACTIVE, SMS_ERROR_IDENTIFIER_LONG_MESSAGE, SMS_ERROR_IDENTIFIER_EMPTY_MESSAGE, SMS_ERROR_IDENTIFIER_INVALID_SCHEDULED_AT, SMS_ERROR_IDENTIFIER_EMPTY_FIELDS, DONGLE_FIRMWARE_UPDATING_EXCEPTION.
+   *
+   * Capability the role of an organization API key needs: `sms.send`.
    */
   send(dongleId: number, params: SmsSendParams, options?: RequestOptions): Promise<Sms> {
     return this._client
@@ -47,6 +49,8 @@ export class SmsResource extends APIResource {
    * @param dongleId - ID of the dongle
    *
    * Error codes (`errorMessage`): REQUEST_VALIDATION_EXCEPTION, PARSING_DATE_TIME_EXCEPTION, DONGLE_NOT_FOUND_EXCEPTION, CONTACT_NOT_FOUND_EXCEPTION, BILLING_ERROR_IDENTIFIER_DONGLE_SUBSCRIPTION_NOT_ACTIVE, SMS_ERROR_IDENTIFIER_LONG_MESSAGE, SMS_ERROR_IDENTIFIER_EMPTY_MESSAGE, SMS_ERROR_IDENTIFIER_INVALID_SCHEDULED_AT, SMS_ERROR_IDENTIFIER_EMPTY_FIELDS, DONGLE_FIRMWARE_UPDATING_EXCEPTION.
+   *
+   * Capability the role of an organization API key needs: `sms.send`.
    */
   sendToContact(dongleId: number, params: SmsSendToContactParams, options?: RequestOptions): Promise<Sms> {
     return this._client
@@ -65,6 +69,8 @@ export class SmsResource extends APIResource {
    * @param dongleId - ID of the dongle
    *
    * Error codes (`errorMessage`): REQUEST_VALIDATION_EXCEPTION, PARSING_DATE_TIME_EXCEPTION, DONGLE_NOT_FOUND_EXCEPTION, SMS_NOT_FOUND_EXCEPTION, BILLING_ERROR_IDENTIFIER_DONGLE_SUBSCRIPTION_NOT_ACTIVE, SMS_ERROR_IDENTIFIER_LONG_MESSAGE, SMS_ERROR_IDENTIFIER_EMPTY_MESSAGE, SMS_ERROR_IDENTIFIER_INVALID_SCHEDULED_AT, SMS_ERROR_IDENTIFIER_EMPTY_FIELDS, DONGLE_FIRMWARE_UPDATING_EXCEPTION.
+   *
+   * Capability the role of an organization API key needs: `sms.send`.
    */
   reply(dongleId: number, params: SmsReplyParams, options?: RequestOptions): Promise<Sms> {
     return this._client
@@ -85,6 +91,8 @@ export class SmsResource extends APIResource {
    * Conversation view: the last SMS per phone number of the modem, newest first.
    *
    * Error codes (`errorMessage`): REQUEST_VALIDATION_EXCEPTION.
+   *
+   * Capability the role of an organization API key needs: `sms.view`.
    */
   listThreads(params: SmsListThreadsParams = {}, options?: RequestOptions): PagePromise<SmsThread> {
     return this._client.getPage<SmsThread>('/sms/thread', {
@@ -100,6 +108,8 @@ export class SmsResource extends APIResource {
    * SMS of all modems of the account, incoming and outgoing. Newest first by default (created_at descending, then the id descending).
    *
    * Error codes (`errorMessage`): REQUEST_VALIDATION_EXCEPTION, PARSING_DATE_TIME_EXCEPTION, SMS_ERROR_IDENTIFIER_INVALID_SMS_TYPE.
+   *
+   * Capability the role of an organization API key needs: `sms.view`.
    */
   list(params: SmsListParams = {}, options?: RequestOptions): PagePromise<Sms> {
     return this._client.getPage<Sms>('/sms', {
@@ -128,6 +138,8 @@ export class SmsResource extends APIResource {
    * @param dongleId - Identifier in the path
    *
    * Error codes (`errorMessage`): REQUEST_VALIDATION_EXCEPTION, PARSING_DATE_TIME_EXCEPTION, SMS_ERROR_IDENTIFIER_INVALID_SMS_TYPE.
+   *
+   * Capability the role of an organization API key needs: `sms.view`.
    */
   listForDongle(
     dongleId: number,
@@ -159,6 +171,8 @@ export class SmsResource extends APIResource {
    * @param smsId - Identifier in the path
    *
    * Error codes (`errorMessage`): SMS_ERROR_ERROR_SMS_NOT_FOUND.
+   *
+   * Capability the role of an organization API key needs: `sms.view`.
    */
   get(dongleId: number, smsId: number, options?: RequestOptions): Promise<Sms> {
     return this._client
@@ -175,6 +189,8 @@ export class SmsResource extends APIResource {
    * @param smsId - Identifier in the path
    *
    * Error codes (`errorMessage`): SMS_ERROR_ERROR_SMS_NOT_FOUND, DONGLE_ERROR_DONGLE_NOT_FOUND, CONTACT_ERROR_IDENTIFIER_CONTACT_NOT_FOUND, SMS_ERROR_IDENTIFIER_INVALID_SMS_TYPE, SMS_ERROR_IDENTIFIER_LONG_MESSAGE, SMS_ERROR_IDENTIFIER_EMPTY_MESSAGE, SMS_ERROR_IDENTIFIER_INVALID_SCHEDULED_AT, PARSING_DATE_TIME_EXCEPTION.
+   *
+   * Capability the role of an organization API key needs: `sms.send`.
    */
   update(
     dongleId: number,
@@ -205,6 +221,8 @@ export class SmsResource extends APIResource {
    * @param smsId - Identifier in the path
    *
    * Error codes (`errorMessage`): SMS_ERROR_ERROR_SMS_NOT_FOUND.
+   *
+   * Capability the role of an organization API key needs: `sms.send`.
    */
   delete(dongleId: number, smsId: number, options?: RequestOptions): Promise<void> {
     return this._client

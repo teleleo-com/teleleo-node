@@ -19,6 +19,8 @@ export class ContactsResource extends APIResource {
    * Contacts of the account. Filters combine with AND. Newest first by default (the id descending).
    *
    * Error codes (`errorMessage`): REQUEST_VALIDATION_EXCEPTION.
+   *
+   * Capability the role of an organization API key needs: `contact.view`.
    */
   list(params: ContactsListParams = {}, options?: RequestOptions): PagePromise<Contact> {
     return this._client.getPage<Contact>('/contact', {
@@ -46,6 +48,8 @@ export class ContactsResource extends APIResource {
    * Creates a contact. The phone number is normalised to E.164; a number that already belongs to a contact of the account is refused.
    *
    * Error codes (`errorMessage`): REQUEST_VALIDATION_EXCEPTION, CONTACT_ERROR_IDENTIFIER_INVALID_EMAIL_FORMAT, CONTACT_ERROR_IDENTIFIER_BIG_NAME, CONTACT_ERROR_IDENTIFIER_BIG_PHONE, CONTACT_ERROR_IDENTIFIER_INVALID_PHONE, CONTACT_ERROR_IDENTIFIER_ALREADY_EXISTS_SAME_NAME, CONTACT_ERROR_IDENTIFIER_ALREADY_EXISTS_SAME_NUMBER, CONTACT_MANAGEMENT_INVALID_CONTACT_GROUP_EXCEPTION.
+   *
+   * Capability the role of an organization API key needs: `contact.manage`.
    */
   create(params: ContactsCreateParams, options?: RequestOptions): Promise<Contact> {
     return this._client
@@ -69,6 +73,8 @@ export class ContactsResource extends APIResource {
    * @param contactId - Identifier in the path
    *
    * Error codes (`errorMessage`): REQUEST_VALIDATION_EXCEPTION, CONTACT_NOT_FOUND_EXCEPTION.
+   *
+   * Capability the role of an organization API key needs: `contact.view`.
    */
   get(contactId: number, options?: RequestOptions): Promise<Contact> {
     return this._client
@@ -84,6 +90,8 @@ export class ContactsResource extends APIResource {
    * @param contactId - Identifier in the path
    *
    * Error codes (`errorMessage`): REQUEST_VALIDATION_EXCEPTION, CONTACT_NOT_FOUND_EXCEPTION, CONTACT_ERROR_IDENTIFIER_INVALID_EMAIL_FORMAT, CONTACT_ERROR_IDENTIFIER_BIG_NAME, CONTACT_ERROR_IDENTIFIER_BIG_PHONE, CONTACT_ERROR_IDENTIFIER_INVALID_PHONE, CONTACT_ERROR_IDENTIFIER_ALREADY_EXISTS_SAME_NAME, CONTACT_ERROR_IDENTIFIER_ALREADY_EXISTS_SAME_NUMBER, CONTACT_MANAGEMENT_INVALID_CONTACT_GROUP_EXCEPTION.
+   *
+   * Capability the role of an organization API key needs: `contact.manage`.
    */
   update(contactId: number, params: ContactsUpdateParams, options?: RequestOptions): Promise<Contact> {
     return this._client
@@ -107,6 +115,8 @@ export class ContactsResource extends APIResource {
    * @param contactId - Identifier in the path
    *
    * Error codes (`errorMessage`): REQUEST_VALIDATION_EXCEPTION, CONTACT_NOT_FOUND_EXCEPTION, CONTACT_ERROR_REDIRECTS_ARE_PRESENT_WHILE_DELETING_CONTACT, CONTACT_ERROR_MAILINGS_ARE_PRESENT_WHILE_DELETING_CONTACT.
+   *
+   * Capability the role of an organization API key needs: `contact.manage`.
    */
   delete(contactId: number, options?: RequestOptions): Promise<boolean> {
     return this._client.request('DELETE', `/contact/${pathParam(contactId)}`, { options }).then(asStatus);
@@ -118,6 +128,8 @@ export class ContactsResource extends APIResource {
    * Bulk creation of contacts from the body; duplicates by phone number are skipped.
    *
    * Error codes (`errorMessage`): REQUEST_VALIDATION_EXCEPTION, CONTACT_IMPORT_ERROR_IDENTIFIER_EMPTY_DATA, CONTACT_GROUP_ERROR_WITH_SAME_NAME_ALREADY_EXIST.
+   *
+   * Capability the role of an organization API key needs: `contact.manage`.
    */
   importContacts(
     params: ContactsImportContactsParams,

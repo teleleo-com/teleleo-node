@@ -18,6 +18,8 @@ export class ContactGroupsResource extends APIResource {
    * Contact groups of the account. Newest first by default (the id descending).
    *
    * Error codes (`errorMessage`): REQUEST_VALIDATION_EXCEPTION.
+   *
+   * Capability the role of an organization API key needs: `contact.view`.
    */
   list(params: ContactGroupsListParams = {}, options?: RequestOptions): PagePromise<ContactGroup> {
     return this._client.getPage<ContactGroup>('/contact-group', {
@@ -41,6 +43,8 @@ export class ContactGroupsResource extends APIResource {
    * Creates a contact group with the given contacts.
    *
    * Error codes (`errorMessage`): REQUEST_VALIDATION_EXCEPTION, CONTACT_GROUP_ERROR_WITH_SAME_NAME_ALREADY_EXIST, CONTACT_GROUP_ERROR_INVALID_CONTACT.
+   *
+   * Capability the role of an organization API key needs: `contact.manage`.
    */
   create(params: ContactGroupsCreateParams, options?: RequestOptions): Promise<ContactGroup> {
     return this._client
@@ -59,6 +63,8 @@ export class ContactGroupsResource extends APIResource {
    * @param contactGroupId - Identifier in the path
    *
    * Error codes (`errorMessage`): REQUEST_VALIDATION_EXCEPTION, CONTACT_GROUP_NOT_FOUND_EXCEPTION.
+   *
+   * Capability the role of an organization API key needs: `contact.view`.
    */
   get(contactGroupId: number, options?: RequestOptions): Promise<ContactGroup> {
     return this._client
@@ -74,6 +80,8 @@ export class ContactGroupsResource extends APIResource {
    * @param contactGroupId - Identifier in the path
    *
    * Error codes (`errorMessage`): REQUEST_VALIDATION_EXCEPTION, CONTACT_GROUP_NOT_FOUND_EXCEPTION, CONTACT_GROUP_ERROR_WITH_SAME_NAME_ALREADY_EXIST, CONTACT_GROUP_ERROR_INVALID_CONTACT.
+   *
+   * Capability the role of an organization API key needs: `contact.manage`.
    */
   update(
     contactGroupId: number,
@@ -96,6 +104,8 @@ export class ContactGroupsResource extends APIResource {
    * @param contactGroupId - Identifier in the path
    *
    * Error codes (`errorMessage`): REQUEST_VALIDATION_EXCEPTION, CONTACT_GROUP_NOT_FOUND_EXCEPTION, CONTACT_GROUP_ERROR_REDIRECTS_ARE_PRESENT_WHILE_DELETING_CONTACT_GROUP, CONTACT_GROUP_ERROR_MAILINGS_ARE_PRESENT_WHILE_DELETING_CONTACT_GROUP.
+   *
+   * Capability the role of an organization API key needs: `contact.manage`.
    */
   delete(contactGroupId: number, options?: RequestOptions): Promise<boolean> {
     return this._client

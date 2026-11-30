@@ -29,6 +29,8 @@ export class DonglesResource extends APIResource {
    * Modems of the account. In full mode every field of the Dongle schema that the list serves is returned; dongle_setting and public_vpn_server are present in full mode only. The cheapest call is GET /dongle?is_short=1&limit=1: use it to check that an API key works. Newest first by default (created_at descending, then the id descending).
    *
    * Error codes (`errorMessage`): REQUEST_VALIDATION_EXCEPTION.
+   *
+   * Capability the role of an organization API key needs: `device.view`.
    */
   list(params: DonglesListParams = {}, options?: RequestOptions): PagePromise<DongleListItem> {
     return this._client.getPage<DongleListItem>('/dongle', {
@@ -59,6 +61,8 @@ export class DonglesResource extends APIResource {
    * @param dongleId - Identifier in the path
    *
    * Error codes (`errorMessage`): REQUEST_VALIDATION_EXCEPTION, DONGLE_NOT_FOUND_EXCEPTION.
+   *
+   * Capability the role of an organization API key needs: `device.manage`.
    */
   reboot(dongleId: number, options?: RequestOptions): Promise<boolean> {
     return this._client.request('POST', `/dongle/${pathParam(dongleId)}/reboot`, { options }).then(asStatus);
@@ -72,6 +76,10 @@ export class DonglesResource extends APIResource {
    * @param dongleId - ID of the dongle
    *
    * Error codes (`errorMessage`): REQUEST_VALIDATION_EXCEPTION, DONGLE_NOT_FOUND_EXCEPTION, DONGLE_WIFI_CLIENT_LIST_DONGLE_OFFLINE_EXCEPTION, DONGLE_WIFI_CLIENT_LIST_DONGLE_BUSY_EXCEPTION, DONGLE_WIFI_CLIENT_LIST_NOT_SUPPORTED_EXCEPTION, DONGLE_WIFI_CLIENT_LIST_DONGLE_UNAVAILABLE_EXCEPTION.
+   *
+   * Capability the role of an organization API key needs: `network.view`.
+   *
+   * Needs modem firmware 4.5.8 or later.
    */
   getWifiClients(dongleId: number, options?: RequestOptions): Promise<DongleWifiClientList> {
     return this._client
@@ -87,6 +95,8 @@ export class DonglesResource extends APIResource {
    * @param dongleId - ID of the dongle
    *
    * Error codes (`errorMessage`): REQUEST_VALIDATION_EXCEPTION, DONGLE_NOT_FOUND_EXCEPTION, DONGLE_WIFI_ALREADY_IN_THE_SAME_STATUS_EXCEPTION, DONGLE_API_CONNECTION_EXCEPTION, DONGLE_API_HTTP_RESPONSE_EXCEPTION.
+   *
+   * Capability the role of an organization API key needs: `device.manage`.
    */
   enableWifi(dongleId: number, options?: RequestOptions): Promise<boolean> {
     return this._client
@@ -102,6 +112,8 @@ export class DonglesResource extends APIResource {
    * @param dongleId - ID of the dongle
    *
    * Error codes (`errorMessage`): REQUEST_VALIDATION_EXCEPTION, DONGLE_NOT_FOUND_EXCEPTION, DONGLE_WIFI_ALREADY_IN_THE_SAME_STATUS_EXCEPTION, DONGLE_API_CONNECTION_EXCEPTION, DONGLE_API_HTTP_RESPONSE_EXCEPTION.
+   *
+   * Capability the role of an organization API key needs: `device.manage`.
    */
   disableWifi(dongleId: number, options?: RequestOptions): Promise<boolean> {
     return this._client
@@ -117,6 +129,8 @@ export class DonglesResource extends APIResource {
    * @param dongleId - ID of the dongle
    *
    * Error codes (`errorMessage`): REQUEST_VALIDATION_EXCEPTION, DONGLE_NOT_FOUND_EXCEPTION, DONGLE_WIFI_INVALID_SSID_EXCEPTION, DONGLE_WIFI_INVALID_PASSWORD_EXCEPTION, DONGLE_WIFI_API_EXCEPTION.
+   *
+   * Capability the role of an organization API key needs: `device.manage`.
    */
   setWifiCredentials(
     dongleId: number,
@@ -139,6 +153,8 @@ export class DonglesResource extends APIResource {
    * @param dongleId - ID of the dongle
    *
    * Error codes (`errorMessage`): REQUEST_VALIDATION_EXCEPTION, DONGLE_NOT_FOUND_EXCEPTION, BILLING_ERROR_IDENTIFIER_DONGLE_SUBSCRIPTION_NOT_ACTIVE, DONGLE_WIFI_EXTENDER_LOCKED_EXCEPTION, DONGLE_API_CONNECTION_EXCEPTION, DONGLE_API_HTTP_RESPONSE_EXCEPTION.
+   *
+   * Capability the role of an organization API key needs: `device.manage`.
    */
   enableWifiExtender(
     dongleId: number,
@@ -161,6 +177,8 @@ export class DonglesResource extends APIResource {
    * @param dongleId - ID of the dongle
    *
    * Error codes (`errorMessage`): REQUEST_VALIDATION_EXCEPTION, DONGLE_NOT_FOUND_EXCEPTION, DONGLE_WIFI_EXTENDER_LOCKED_EXCEPTION, DONGLE_API_CONNECTION_EXCEPTION, DONGLE_API_HTTP_RESPONSE_EXCEPTION.
+   *
+   * Capability the role of an organization API key needs: `device.manage`.
    */
   disableWifiExtender(dongleId: number, options?: RequestOptions): Promise<boolean> {
     return this._client
@@ -176,6 +194,8 @@ export class DonglesResource extends APIResource {
    * @param dongleId - ID of the dongle
    *
    * Error codes (`errorMessage`): REQUEST_VALIDATION_EXCEPTION, DONGLE_NOT_FOUND_EXCEPTION, BILLING_ERROR_IDENTIFIER_DONGLE_SUBSCRIPTION_NOT_ACTIVE, DONGLE_API_CONNECTION_EXCEPTION, DONGLE_API_HTTP_RESPONSE_EXCEPTION.
+   *
+   * Capability the role of an organization API key needs: `device.manage`.
    */
   scanWifiNetworks(dongleId: number, options?: RequestOptions): Promise<boolean> {
     return this._client
@@ -191,6 +211,8 @@ export class DonglesResource extends APIResource {
    * @param dongleId - ID of the dongle
    *
    * Error codes (`errorMessage`): REQUEST_VALIDATION_EXCEPTION, DONGLE_NOT_FOUND_EXCEPTION, DONGLE_SETTING_NOT_FOUND.
+   *
+   * Capability the role of an organization API key needs: `device.manage`.
    */
   updateOfflineNotification(
     dongleId: number,
@@ -213,6 +235,8 @@ export class DonglesResource extends APIResource {
    * @param dongleId - ID of the dongle
    *
    * Error codes (`errorMessage`): REQUEST_VALIDATION_EXCEPTION, DONGLE_NOT_FOUND_EXCEPTION, DONGLE_MANUAL_PHONE_DETERMINATION_NUMBER_EXCEPTION, DONGLE_MANUAL_PHONE_DETERMINATION_ALREADY_IN_PROGRESS_EXCEPTION.
+   *
+   * Capability the role of an organization API key needs: `device.manage`.
    */
   setNumber(dongleId: number, params: DonglesSetNumberParams, options?: RequestOptions): Promise<boolean> {
     return this._client
@@ -228,6 +252,8 @@ export class DonglesResource extends APIResource {
    * @param dongleId - Identifier in the path
    *
    * Error codes (`errorMessage`): DONGLE_ERROR_DONGLE_NOT_FOUND.
+   *
+   * Capability the role of an organization API key needs: `device.view`.
    */
   get(dongleId: number, options?: RequestOptions): Promise<Dongle> {
     return this._client
@@ -243,6 +269,8 @@ export class DonglesResource extends APIResource {
    * @param dongleId - Identifier in the path
    *
    * Error codes (`errorMessage`): REQUEST_VALIDATION_EXCEPTION, DONGLE_ERROR_DONGLE_NOT_FOUND, PUBLIC_API_FIELD_FORBIDDEN.
+   *
+   * Capability the role of an organization API key needs: `device.manage`.
    */
   update(dongleId: number, params: DonglesUpdateParams = {}, options?: RequestOptions): Promise<Dongle> {
     return this._client
@@ -266,6 +294,8 @@ export class DonglesResource extends APIResource {
    * @param dongleId - Identifier in the path
    *
    * Error codes (`errorMessage`): DONGLE_ERROR_DONGLE_NOT_FOUND, DONGLE_MANAGEMENT_API_ERROR_IDENTIFIER_HTTP_RESPONSE, DONGLE_MANAGEMENT_API_ERROR_IDENTIFIER_INVALID_CONTENT.
+   *
+   * Capability the role of an organization API key needs: `device.view`.
    */
   getNetworkInfo(dongleId: number, options?: RequestOptions): Promise<DongleNetworkInfo> {
     return this._client
@@ -281,6 +311,8 @@ export class DonglesResource extends APIResource {
    * @param dongleId - Identifier in the path
    *
    * Error codes (`errorMessage`): DONGLE_ERROR_DONGLE_NOT_FOUND, DONGLE_MANAGEMENT_API_ERROR_IDENTIFIER_HTTP_RESPONSE, DONGLE_MANAGEMENT_API_ERROR_IDENTIFIER_INVALID_CONTENT.
+   *
+   * Capability the role of an organization API key needs: `device.view`.
    */
   getSimIdentifiers(dongleId: number, options?: RequestOptions): Promise<DongleSimIdentifiers> {
     return this._client
@@ -296,6 +328,8 @@ export class DonglesResource extends APIResource {
    * @param dongleId - Identifier in the path
    *
    * Error codes (`errorMessage`): PARSING_DATE_TIME_EXCEPTION, DONGLE_ERROR_DONGLE_NOT_FOUND.
+   *
+   * Capability the role of an organization API key needs: `device.view`.
    */
   listStatistics(
     dongleId: number,

@@ -18,6 +18,8 @@ export class FollowUpSmsSettingsResource extends APIResource {
    * Follow-up SMS settings of the account: the SMS a modem sends to a caller after a call. Newest first by default (the id descending).
    *
    * Error codes (`errorMessage`): REQUEST_VALIDATION_EXCEPTION.
+   *
+   * Capability the role of an organization API key needs: `automation.view`.
    */
   list(
     params: FollowUpSmsSettingsListParams = {},
@@ -42,6 +44,8 @@ export class FollowUpSmsSettingsResource extends APIResource {
    * Creates a follow-up SMS setting for a modem.
    *
    * Error codes (`errorMessage`): REQUEST_VALIDATION_EXCEPTION, DONGLE_NOT_FOUND_EXCEPTION, INVALID_DONGLE_TYPE, BILLING_ERROR_IDENTIFIER_DONGLE_SUBSCRIPTION_NOT_ACTIVE, INVALID_RINGING_DURATION_TIMEOUT, INVALID_CALL_DURATION_TIMEOUT, INVALID_DAILY_SMS_LIMIT, DUPLICATE_DONGLE_FOLLOW_UP_SMS_SETTING, SMS_ERROR_IDENTIFIER_EMPTY_MESSAGE.
+   *
+   * Capability the role of an organization API key needs: `automation.manage`.
    */
   create(params: FollowUpSmsSettingsCreateParams, options?: RequestOptions): Promise<FollowUpSmsSetting> {
     return this._client
@@ -67,6 +71,8 @@ export class FollowUpSmsSettingsResource extends APIResource {
    * @param followUpSmsSettingId - Follow Up Sms Setting ID
    *
    * Error codes (`errorMessage`): REQUEST_VALIDATION_EXCEPTION, FOLLOW_UP_SMS_SETTING_NOT_FOUND_EXCEPTION.
+   *
+   * Capability the role of an organization API key needs: `automation.view`.
    */
   get(followUpSmsSettingId: number, options?: RequestOptions): Promise<FollowUpSmsSetting> {
     return this._client
@@ -82,6 +88,8 @@ export class FollowUpSmsSettingsResource extends APIResource {
    * @param followUpSmsSettingId - Follow-up SMS setting ID
    *
    * Error codes (`errorMessage`): REQUEST_VALIDATION_EXCEPTION, FOLLOW_UP_SMS_SETTING_NOT_FOUND_EXCEPTION, DONGLE_NOT_FOUND_EXCEPTION, INVALID_DONGLE_TYPE, BILLING_ERROR_IDENTIFIER_DONGLE_SUBSCRIPTION_NOT_ACTIVE, INVALID_RINGING_DURATION_TIMEOUT, INVALID_CALL_DURATION_TIMEOUT, INVALID_DAILY_SMS_LIMIT, DUPLICATE_DONGLE_FOLLOW_UP_SMS_SETTING, SMS_ERROR_IDENTIFIER_EMPTY_MESSAGE.
+   *
+   * Capability the role of an organization API key needs: `automation.manage`.
    */
   update(
     followUpSmsSettingId: number,
@@ -111,6 +119,8 @@ export class FollowUpSmsSettingsResource extends APIResource {
    * @param followUpSmsSettingId - Follow-up SMS setting ID
    *
    * Error codes (`errorMessage`): REQUEST_VALIDATION_EXCEPTION, FOLLOW_UP_SMS_SETTING_NOT_FOUND_EXCEPTION, BILLING_ERROR_IDENTIFIER_DONGLE_SUBSCRIPTION_NOT_ACTIVE.
+   *
+   * Capability the role of an organization API key needs: `automation.manage`.
    */
   delete(followUpSmsSettingId: number, options?: RequestOptions): Promise<boolean> {
     return this._client

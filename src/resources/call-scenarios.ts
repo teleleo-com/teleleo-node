@@ -18,6 +18,8 @@ export class CallScenariosResource extends APIResource {
    * Call scenarios of the account: what a modem plays to incoming callers. Newest first by default (created_at descending, then the id descending).
    *
    * Error codes (`errorMessage`): REQUEST_VALIDATION_EXCEPTION, PARSING_DATE_TIME_EXCEPTION.
+   *
+   * Capability the role of an organization API key needs: `automation.view`.
    */
   list(params: CallScenariosListParams = {}, options?: RequestOptions): PagePromise<CallScenario> {
     return this._client.getPage<CallScenario>('/call-scenario', {
@@ -45,6 +47,8 @@ export class CallScenariosResource extends APIResource {
    * Creates the call scenario of a modem (one per modem) and pushes it to the modem; follow the delivery in call_scenario_apply_status_id.
    *
    * Error codes (`errorMessage`): REQUEST_VALIDATION_EXCEPTION, DONGLE_NOT_FOUND_EXCEPTION, CALL_SCENARIO_MANAGEMENT_DONGLE_HAS_SIP_TYPE_EXCEPTION, BILLING_ERROR_IDENTIFIER_DONGLE_SUBSCRIPTION_NOT_ACTIVE, CALL_SCENARIO_MANAGEMENT_DONGLE_NOT_SUPPORTED_EXCEPTION, CALL_SCENARIO_MANAGEMENT_DONGLE_ALREADY_HAS_ACTIVE_SCENARIO_EXCEPTION, TMP_FILE_NOT_FOUND, CALL_SCENARIO_MANAGEMENT_CONTACT_NOT_FOUND_EXCEPTION.
+   *
+   * Capability the role of an organization API key needs: `automation.manage`.
    */
   create(params: CallScenariosCreateParams, options?: RequestOptions): Promise<CallScenario> {
     return this._client
@@ -72,6 +76,8 @@ export class CallScenariosResource extends APIResource {
    * @param callScenarioId - Call scenario id
    *
    * Error codes (`errorMessage`): REQUEST_VALIDATION_EXCEPTION, CALL_SCENARIO_NOT_FOUND_EXCEPTION.
+   *
+   * Capability the role of an organization API key needs: `automation.view`.
    */
   get(callScenarioId: number, options?: RequestOptions): Promise<CallScenario> {
     return this._client
@@ -87,6 +93,8 @@ export class CallScenariosResource extends APIResource {
    * @param callScenarioId - Call scenario id
    *
    * Error codes (`errorMessage`): REQUEST_VALIDATION_EXCEPTION, CALL_SCENARIO_NOT_FOUND_EXCEPTION, CALL_SCENARIO_MANAGEMENT_DONGLE_HAS_SIP_TYPE_EXCEPTION, BILLING_ERROR_IDENTIFIER_DONGLE_SUBSCRIPTION_NOT_ACTIVE, CALL_SCENARIO_MANAGEMENT_DONGLE_NOT_SUPPORTED_EXCEPTION, CALL_SCENARIO_MANAGEMENT_VERSION_CONFLICT_EXCEPTION, TMP_FILE_NOT_FOUND, CALL_SCENARIO_MANAGEMENT_CONTACT_NOT_FOUND_EXCEPTION, CALL_SCENARIO_MANAGEMENT_DONGLE_ALREADY_HAS_ACTIVE_SCENARIO_EXCEPTION.
+   *
+   * Capability the role of an organization API key needs: `automation.manage`.
    */
   update(
     callScenarioId: number,
@@ -118,6 +126,8 @@ export class CallScenariosResource extends APIResource {
    * @param callScenarioId - Identifier in the path
    *
    * Error codes (`errorMessage`): REQUEST_VALIDATION_EXCEPTION, CALL_SCENARIO_NOT_FOUND_EXCEPTION, CALL_SCENARIO_MANAGEMENT_DONGLE_UNAVAILABLE_EXCEPTION, CALL_SCENARIO_MANAGEMENT_VERSION_CONFLICT_EXCEPTION.
+   *
+   * Capability the role of an organization API key needs: `automation.manage`.
    */
   delete(callScenarioId: number, options?: RequestOptions): Promise<boolean> {
     return this._client
@@ -133,6 +143,8 @@ export class CallScenariosResource extends APIResource {
    * @param callScenarioId - Call scenario id
    *
    * Error codes (`errorMessage`): REQUEST_VALIDATION_EXCEPTION, CALL_SCENARIO_NOT_FOUND_EXCEPTION, CALL_SCENARIO_MANAGEMENT_DONGLE_HAS_SIP_TYPE_EXCEPTION, BILLING_ERROR_IDENTIFIER_DONGLE_SUBSCRIPTION_NOT_ACTIVE, CALL_SCENARIO_MANAGEMENT_DONGLE_NOT_SUPPORTED_EXCEPTION.
+   *
+   * Capability the role of an organization API key needs: `automation.manage`.
    */
   retry(callScenarioId: number, options?: RequestOptions): Promise<CallScenario> {
     return this._client

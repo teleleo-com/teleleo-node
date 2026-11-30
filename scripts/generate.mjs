@@ -451,6 +451,8 @@ for (const [path, pathItem] of Object.entries(spec.paths)) {
       hasBody,
       paramsType: fields.length ? `${RESOURCES[resource][0]}${pascal(method)}Params` : null,
       errorCodes: op['x-error-codes'] ?? [],
+      capabilities: [op['x-required-capability'] ?? []].flat(),
+      minFirmware: op['x-min-firmware'] == null ? null : String(op['x-min-firmware']),
       ...response,
     });
   }
@@ -569,6 +571,11 @@ function methodDoc(op) {
   for (const a of op.pathArgs)
     lines.push(...(lines.length ? [] : []), `@param ${a.name} - ${a.description}`.trim());
   if (op.errorCodes.length) lines.push('', `Error codes (\`errorMessage\`): ${op.errorCodes.join(', ')}.`);
+  if (op.capabilities.length) {
+    const names = op.capabilities.map((c) => `\`${c}\``).join(' and ');
+    lines.push('', `Capability the role of an organization API key needs: ${names}.`);
+  }
+  if (op.minFirmware) lines.push('', `Needs modem firmware ${op.minFirmware} or later.`);
   // keep @param tags together after the description
   const text = lines.join('\n').replace(/\n(@param)/, '\n\n$1');
   return jsdoc(text, '  ');
@@ -690,7 +697,7 @@ function emitApiMd() {
     '',
     `Every method of the \`Teleleo\` client, generated from [\`spec/openapi.yaml\`](spec/openapi.yaml) (Teleleo API ${spec.info.version}). Types are exported from the package root.`,
     '',
-    'Every request sends the API key in the `auth-key` header. Use an organization API key (`tlk_...`): create it in the Teleleo cabinet, in the team settings of the organization (API keys), with a role - `owner`, `admin`, `member` or `viewer` - that decides which methods it may call. The legacy user key (Settings - API key) is deprecated and will be removed in API v2. An organization API key may make 600 reads (GET) and 120 writes (other methods) a minute; see [Authentication](README.md#authentication) and [Rate limits](README.md#rate-limits).',
+    'Every method sends the API key in the `auth-key` header. Use an organization API key (`tlk_...`): create it in the Teleleo cabinet, in the team settings of the organization (API keys), with a role. The Capability column names what the role of the key needs for a method; a key without it gets `PermissionDeniedError` with `errorMessage` `ORGANIZATION_CAPABILITY_FORBIDDEN`. Roles and rate limits are described in the README: [Authentication](README.md#authentication), [Rate limits](README.md#rate-limits). The legacy user key (cabinet Settings → API key) has every capability, but it is deprecated and will be removed in API v2.',
   ];
   for (const [prop, [, tag]] of Object.entries(RESOURCES)) {
     out.push(
@@ -699,15 +706,16 @@ function emitApiMd() {
       '',
       tagDescription(tag),
       '',
-      '| Method | HTTP | Returns | Description |',
-      '|---|---|---|---|',
+      '| Method | HTTP | Returns | Capability | Description |',
+      '|---|---|---|---|---|',
     );
     for (const op of OPS.filter((o) => o.resource === prop)) {
       const args = op.pathArgs.map((a) => a.name);
       if (op.paramsType) args.push(op.fields.some((f) => f.required) ? 'params' : 'params?');
       const ret = op.kind === 'page' ? op.type : `Promise<${op.type}>`;
+      const caps = op.capabilities.map((c) => `\`${c}\``).join(', ');
       out.push(
-        `| \`${op.method}(${args.join(', ')})\` | \`${op.httpMethod} ${op.path}\` | \`${ret}\` | ${op.summary} |`,
+        `| \`${op.method}(${args.join(', ')})\` | \`${op.httpMethod} ${op.path}\` | \`${ret}\` | ${caps} | ${op.summary} |`,
       );
     }
   }

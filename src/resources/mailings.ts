@@ -20,6 +20,8 @@ export class MailingsResource extends APIResource {
    * Mailings (bulk SMS or call campaigns) of the account. Newest first by default (created_at descending, then the id descending).
    *
    * Error codes (`errorMessage`): REQUEST_VALIDATION_EXCEPTION, PARSING_DATE_TIME_EXCEPTION.
+   *
+   * Capability the role of an organization API key needs: `automation.view`.
    */
   list(params: MailingsListParams = {}, options?: RequestOptions): PagePromise<Mailing> {
     return this._client.getPage<Mailing>('/mailing', {
@@ -57,6 +59,8 @@ export class MailingsResource extends APIResource {
    * Creates an SMS or call mailing. Use POST /mailing/sms or POST /mailing/call instead.
    *
    * Error codes (`errorMessage`): REQUEST_VALIDATION_EXCEPTION, DONGLE_NOT_FOUND_EXCEPTION, PARSING_DATE_TIME_EXCEPTION, MAILING_MANAGEMENT_INVALID_STATUS_FOR_CREATE, MAILING_MANAGEMENT_INVALID_SCHEDULED_AT, MAILING_MANAGEMENT_DONGLE_TARIFF_INVALID, MAILING_MANAGEMENT_INVALID_PHONE, MAILING_MANAGEMENT_NO_RECIPIENTS, MAILING_MANAGEMENT_CONTACT_NOT_FOUND, MAILING_MANAGEMENT_CONTACT_GROUP_NOT_FOUND, MAILING_MANAGEMENT_DONGLE_SMS_LIMIT_EXCEEDED, TMP_FILE_NOT_FOUND, DONGLE_FIRMWARE_UPDATING_EXCEPTION, SMS_ERROR_IDENTIFIER_EMPTY_MESSAGE.
+   *
+   * Capability the role of an organization API key needs: `automation.manage`.
    */
   create(params: MailingsCreateParams, options?: RequestOptions): Promise<Mailing> {
     return this._client
@@ -86,6 +90,8 @@ export class MailingsResource extends APIResource {
    * Creates an SMS mailing to the listed phones, contacts and contact groups, sent now or at scheduled_at.
    *
    * Error codes (`errorMessage`): REQUEST_VALIDATION_EXCEPTION, DONGLE_NOT_FOUND_EXCEPTION, PARSING_DATE_TIME_EXCEPTION, MAILING_MANAGEMENT_INVALID_STATUS_FOR_CREATE, MAILING_MANAGEMENT_INVALID_SCHEDULED_AT, MAILING_MANAGEMENT_DONGLE_TARIFF_INVALID, MAILING_MANAGEMENT_INVALID_PHONE, MAILING_MANAGEMENT_NO_RECIPIENTS, MAILING_MANAGEMENT_CONTACT_NOT_FOUND, MAILING_MANAGEMENT_CONTACT_GROUP_NOT_FOUND, MAILING_MANAGEMENT_DONGLE_SMS_LIMIT_EXCEEDED, DONGLE_FIRMWARE_UPDATING_EXCEPTION, SMS_ERROR_IDENTIFIER_EMPTY_MESSAGE.
+   *
+   * Capability the role of an organization API key needs: `automation.manage`.
    */
   createSms(params: MailingsCreateSmsParams, options?: RequestOptions): Promise<Mailing> {
     return this._client
@@ -112,6 +118,8 @@ export class MailingsResource extends APIResource {
    * Creates a call mailing that plays an audio file (tmp_file_id) to the listed phones, contacts and contact groups.
    *
    * Error codes (`errorMessage`): REQUEST_VALIDATION_EXCEPTION, DONGLE_NOT_FOUND_EXCEPTION, PARSING_DATE_TIME_EXCEPTION, MAILING_MANAGEMENT_INVALID_STATUS_FOR_CREATE, MAILING_MANAGEMENT_INVALID_SCHEDULED_AT, MAILING_MANAGEMENT_DONGLE_TARIFF_INVALID, MAILING_MANAGEMENT_INVALID_PHONE, MAILING_MANAGEMENT_NO_RECIPIENTS, MAILING_MANAGEMENT_CONTACT_NOT_FOUND, MAILING_MANAGEMENT_CONTACT_GROUP_NOT_FOUND, TMP_FILE_NOT_FOUND, DONGLE_FIRMWARE_UPDATING_EXCEPTION.
+   *
+   * Capability the role of an organization API key needs: `automation.manage`.
    */
   createCall(params: MailingsCreateCallParams, options?: RequestOptions): Promise<Mailing> {
     return this._client
@@ -142,6 +150,8 @@ export class MailingsResource extends APIResource {
    * @param mailingId - Identifier in the path
    *
    * Error codes (`errorMessage`): REQUEST_VALIDATION_EXCEPTION, MAILING_NOT_FOUND.
+   *
+   * Capability the role of an organization API key needs: `automation.view`.
    */
   get(mailingId: number, options?: RequestOptions): Promise<Mailing> {
     return this._client
@@ -157,6 +167,8 @@ export class MailingsResource extends APIResource {
    * @param mailingId - Identifier in the path
    *
    * Error codes (`errorMessage`): REQUEST_VALIDATION_EXCEPTION, MAILING_NOT_FOUND, PARSING_DATE_TIME_EXCEPTION, MAILING_MANAGEMENT_INVALID_STATUS_FOR_UPDATE, MAILING_MANAGEMENT_INVALID_STATUS_FOR_CANCEL, MAILING_MANAGEMENT_INVALID_STATUS_FOR_SOFT_DELETE, MAILING_MANAGEMENT_DONGLE_TARIFF_INVALID, MAILING_MANAGEMENT_INVALID_PHONE, MAILING_MANAGEMENT_NO_RECIPIENTS, MAILING_MANAGEMENT_CONTACT_NOT_FOUND, MAILING_MANAGEMENT_CONTACT_GROUP_NOT_FOUND, MAILING_MANAGEMENT_DONGLE_SMS_LIMIT_EXCEEDED, TMP_FILE_NOT_FOUND, DONGLE_FIRMWARE_UPDATING_EXCEPTION, SMS_ERROR_IDENTIFIER_EMPTY_MESSAGE.
+   *
+   * Capability the role of an organization API key needs: `automation.manage`.
    */
   update(mailingId: number, params: MailingsUpdateParams = {}, options?: RequestOptions): Promise<Mailing> {
     return this._client
@@ -186,6 +198,8 @@ export class MailingsResource extends APIResource {
    * @param mailingId - Identifier in the path
    *
    * Error codes (`errorMessage`): REQUEST_VALIDATION_EXCEPTION, MAILING_NOT_FOUND, MAILING_MANAGEMENT_INVALID_STATUS_FOR_HARD_DELETE, DONGLE_NOT_FOUND_EXCEPTION, MAILING_MANAGEMENT_DONGLE_TARIFF_INVALID.
+   *
+   * Capability the role of an organization API key needs: `automation.manage`.
    */
   delete(mailingId: number, options?: RequestOptions): Promise<boolean> {
     return this._client.request('DELETE', `/mailing/${pathParam(mailingId)}`, { options }).then(asStatus);

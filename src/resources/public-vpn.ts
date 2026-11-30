@@ -14,6 +14,8 @@ export class PublicVpnResource extends APIResource {
    * @param dongleId - ID of the dongle
    *
    * Error codes (`errorMessage`): REQUEST_VALIDATION_EXCEPTION, DONGLE_NOT_FOUND_EXCEPTION, BILLING_ERROR_IDENTIFIER_DONGLE_SUBSCRIPTION_NOT_ACTIVE, DONGLE_PUBLIC_VPN_ALREADY_ENABLED_EXCEPTION.
+   *
+   * Capability the role of an organization API key needs: `network.manage`.
    */
   enable(dongleId: number, options?: RequestOptions): Promise<boolean> {
     return this._client
@@ -29,6 +31,8 @@ export class PublicVpnResource extends APIResource {
    * @param dongleId - ID of the dongle
    *
    * Error codes (`errorMessage`): REQUEST_VALIDATION_EXCEPTION, DONGLE_NOT_FOUND_EXCEPTION, DONGLE_PUBLIC_VPN_ALREADY_DISABLED_EXCEPTION.
+   *
+   * Capability the role of an organization API key needs: `network.manage`.
    */
   disable(dongleId: number, options?: RequestOptions): Promise<boolean> {
     return this._client
@@ -44,6 +48,8 @@ export class PublicVpnResource extends APIResource {
    * @param dongleId - ID of the dongle
    *
    * Error codes (`errorMessage`): REQUEST_VALIDATION_EXCEPTION, DONGLE_NOT_FOUND_EXCEPTION, BILLING_ERROR_IDENTIFIER_DONGLE_SUBSCRIPTION_NOT_ACTIVE.
+   *
+   * Capability the role of an organization API key needs: `network.manage`.
    */
   refreshPassword(dongleId: number, options?: RequestOptions): Promise<boolean> {
     return this._client
@@ -55,6 +61,8 @@ export class PublicVpnResource extends APIResource {
    * List public VPN sessions.
    *
    * Live VPN sessions of the modems of the account, as the VPN gateway reports them. Not paginated.
+   *
+   * Capability the role of an organization API key needs: `network.view`.
    */
   listSessions(options?: RequestOptions): Promise<Array<PublicVpnSession>> {
     return this._client

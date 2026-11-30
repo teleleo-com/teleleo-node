@@ -14,6 +14,8 @@ export class CallsResource extends APIResource {
    * Calls of the account, newest first by default. Both the caller and the receiver filters match a fragment of the number.
    *
    * Error codes (`errorMessage`): REQUEST_VALIDATION_EXCEPTION, PARSING_DATE_TIME_EXCEPTION.
+   *
+   * Capability the role of an organization API key needs: `call.view`.
    */
   list(params: CallsListParams = {}, options?: RequestOptions): PagePromise<Call> {
     return this._client.getPage<Call>('/call', {
@@ -48,6 +50,8 @@ export class CallsResource extends APIResource {
    * @param callId - Identifier in the path
    *
    * Error codes (`errorMessage`): REQUEST_VALIDATION_EXCEPTION, CALL_TRANSCRIPT_NOT_FOUND_EXCEPTION.
+   *
+   * Capability the role of an organization API key needs: `call.view`.
    */
   getTranscript(callId: number, options?: RequestOptions): Promise<CallTranscript> {
     return this._client
@@ -63,6 +67,8 @@ export class CallsResource extends APIResource {
    * @param dongleId - Identifier in the path
    *
    * Error codes (`errorMessage`): DONGLE_ERROR_DONGLE_NOT_FOUND, CALL_ERROR_IDENTIFIER_EMPTY_FIELDS, CALL_ERROR_INVALID_RECEIVER_NUMBER, CONTACT_ERROR_IDENTIFIER_CONTACT_NOT_FOUND.
+   *
+   * Capability the role of an organization API key needs: `call.make`.
    */
   create(dongleId: number, params: CallsCreateParams = {}, options?: RequestOptions): Promise<Call> {
     return this._client
@@ -82,6 +88,8 @@ export class CallsResource extends APIResource {
    * @param callId - Identifier in the path
    *
    * Error codes (`errorMessage`): CALL_ERROR_ERROR_CALL_NOT_FOUND.
+   *
+   * Capability the role of an organization API key needs: `call.view`.
    */
   get(dongleId: number, callId: number, options?: RequestOptions): Promise<Call> {
     return this._client
@@ -98,6 +106,8 @@ export class CallsResource extends APIResource {
    * @param callId - Identifier in the path
    *
    * Error codes (`errorMessage`): CALL_ERROR_ERROR_CALL_NOT_FOUND.
+   *
+   * Capability the role of an organization API key needs: `call.make`.
    */
   delete(dongleId: number, callId: number, options?: RequestOptions): Promise<void> {
     return this._client
