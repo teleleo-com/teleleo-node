@@ -2,7 +2,9 @@
 
 Every method of the `Teleleo` client, generated from [`spec/openapi.yaml`](spec/openapi.yaml) (Teleleo API 1.3.0). Types are exported from the package root.
 
-Every method sends the API key in the `auth-key` header. Use an organization API key (`tlk_...`): create it in the Teleleo cabinet, in the team settings of the organization (API keys), with a role. The Capability column names what the role of the key needs for a method; a key without it gets `PermissionDeniedError` with `errorMessage` `ORGANIZATION_CAPABILITY_FORBIDDEN`. Roles and rate limits are described in the README: [Authentication](README.md#authentication), [Rate limits](README.md#rate-limits). The legacy user key (cabinet Settings → API key) has every capability, but it is deprecated and will be removed in API v2.
+Every method except `plans.getCatalog()` needs the API key, sent in the `auth-key` header. Use an organization API key (`tlk_...`): create it in the Teleleo cabinet, in the team settings of the organization (API keys), with a role. The Capability column names what the role of the key needs for a method; a key without it gets `PermissionDeniedError` with `errorMessage` `ORGANIZATION_CAPABILITY_FORBIDDEN`. Roles and rate limits are described in the README: [Authentication](README.md#authentication), [Rate limits](README.md#rate-limits). The legacy user key (cabinet Settings → API key) has every capability, but it is deprecated and will be removed in API v2.
+
+`plans.getCatalog()` needs no key: a client made with `new Teleleo({ apiKey: null })` can call it, and any other method of such a client throws `TeleleoError` without sending the request. A key the client has is sent with it, and it must be valid.
 
 ## `client.dongles`
 
@@ -194,4 +196,4 @@ Prices of Teleleo: the subscriptions of the cabinet and the products of the stor
 
 | Method | HTTP | Returns | Capability | Description |
 |---|---|---|---|---|
-| `getCatalog(params?)` | `GET /plan` | `Promise<PlanCatalog>` |  | List plans and prices |
+| `getCatalog(params?)` | `GET /plan` | `Promise<PlanCatalog>` | no key needed | List plans and prices |

@@ -1,10 +1,11 @@
 // File generated from spec/openapi.yaml by scripts/generate.mjs. Do not edit by hand.
 // One request per operation of the spec: method, path, auth header, required body fields and the result shape.
+// A client without a key (apiKey: null) calls the operations that need none and refuses the others unsent.
 
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
-import Teleleo, { Page } from '../dist/index.js';
+import Teleleo, { Page, TeleleoError } from '../dist/index.js';
 
 const BASE_URL = 'https://api.example.test/react_api';
 
@@ -23,6 +24,7 @@ const CASES = [
     },
     kind: 'page',
     bodyKeys: [],
+    keyless: false,
   },
   {
     resource: 'calls',
@@ -37,6 +39,7 @@ const CASES = [
     },
     kind: 'model',
     bodyKeys: [],
+    keyless: false,
   },
   {
     resource: 'contacts',
@@ -52,6 +55,7 @@ const CASES = [
     },
     kind: 'page',
     bodyKeys: [],
+    keyless: false,
   },
   {
     resource: 'contacts',
@@ -72,6 +76,7 @@ const CASES = [
     },
     kind: 'model',
     bodyKeys: ['phone', 'name', 'contact_group_ids'],
+    keyless: false,
   },
   {
     resource: 'contacts',
@@ -86,6 +91,7 @@ const CASES = [
     },
     kind: 'model',
     bodyKeys: [],
+    keyless: false,
   },
   {
     resource: 'contacts',
@@ -107,6 +113,7 @@ const CASES = [
     },
     kind: 'model',
     bodyKeys: ['phone', 'name', 'contact_group_ids'],
+    keyless: false,
   },
   {
     resource: 'contacts',
@@ -121,6 +128,7 @@ const CASES = [
     },
     kind: 'status',
     bodyKeys: [],
+    keyless: false,
   },
   {
     resource: 'contactGroups',
@@ -136,6 +144,7 @@ const CASES = [
     },
     kind: 'page',
     bodyKeys: [],
+    keyless: false,
   },
   {
     resource: 'contactGroups',
@@ -155,6 +164,7 @@ const CASES = [
     },
     kind: 'model',
     bodyKeys: ['name', 'contact_ids'],
+    keyless: false,
   },
   {
     resource: 'contactGroups',
@@ -169,6 +179,7 @@ const CASES = [
     },
     kind: 'model',
     bodyKeys: [],
+    keyless: false,
   },
   {
     resource: 'contactGroups',
@@ -189,6 +200,7 @@ const CASES = [
     },
     kind: 'model',
     bodyKeys: ['name', 'contact_ids'],
+    keyless: false,
   },
   {
     resource: 'contactGroups',
@@ -203,6 +215,7 @@ const CASES = [
     },
     kind: 'status',
     bodyKeys: [],
+    keyless: false,
   },
   {
     resource: 'dongles',
@@ -218,6 +231,7 @@ const CASES = [
     },
     kind: 'page',
     bodyKeys: [],
+    keyless: false,
   },
   {
     resource: 'dongles',
@@ -232,6 +246,7 @@ const CASES = [
     },
     kind: 'status',
     bodyKeys: [],
+    keyless: false,
   },
   {
     resource: 'mailings',
@@ -247,6 +262,7 @@ const CASES = [
     },
     kind: 'page',
     bodyKeys: [],
+    keyless: false,
   },
   {
     resource: 'mailings',
@@ -268,6 +284,7 @@ const CASES = [
     },
     kind: 'model',
     bodyKeys: ['name', 'mailing_type_id', 'mailing_entity_type_id', 'dongle_id'],
+    keyless: false,
   },
   {
     resource: 'mailings',
@@ -289,6 +306,7 @@ const CASES = [
     },
     kind: 'model',
     bodyKeys: ['name', 'text', 'mailing_type_id', 'dongle_id'],
+    keyless: false,
   },
   {
     resource: 'mailings',
@@ -309,6 +327,7 @@ const CASES = [
     },
     kind: 'model',
     bodyKeys: ['name', 'mailing_type_id', 'dongle_id'],
+    keyless: false,
   },
   {
     resource: 'mailings',
@@ -323,6 +342,7 @@ const CASES = [
     },
     kind: 'model',
     bodyKeys: [],
+    keyless: false,
   },
   {
     resource: 'mailings',
@@ -337,6 +357,7 @@ const CASES = [
     },
     kind: 'model',
     bodyKeys: [],
+    keyless: false,
   },
   {
     resource: 'mailings',
@@ -351,6 +372,7 @@ const CASES = [
     },
     kind: 'status',
     bodyKeys: [],
+    keyless: false,
   },
   {
     resource: 'redirections',
@@ -366,6 +388,7 @@ const CASES = [
     },
     kind: 'page',
     bodyKeys: [],
+    keyless: false,
   },
   {
     resource: 'redirections',
@@ -387,6 +410,7 @@ const CASES = [
     },
     kind: 'model',
     bodyKeys: ['condition', 'name', 'params', 'redirection_type_id'],
+    keyless: false,
   },
   {
     resource: 'redirections',
@@ -401,6 +425,7 @@ const CASES = [
     },
     kind: 'model',
     bodyKeys: [],
+    keyless: false,
   },
   {
     resource: 'redirections',
@@ -423,6 +448,7 @@ const CASES = [
     },
     kind: 'model',
     bodyKeys: ['condition', 'name', 'params', 'redirection_type_id'],
+    keyless: false,
   },
   {
     resource: 'redirections',
@@ -437,6 +463,7 @@ const CASES = [
     },
     kind: 'status',
     bodyKeys: [],
+    keyless: false,
   },
   {
     resource: 'ussd',
@@ -452,6 +479,7 @@ const CASES = [
     },
     kind: 'page',
     bodyKeys: [],
+    keyless: false,
   },
   {
     resource: 'ussd',
@@ -471,6 +499,7 @@ const CASES = [
     },
     kind: 'model',
     bodyKeys: ['command'],
+    keyless: false,
   },
   {
     resource: 'ussd',
@@ -485,6 +514,7 @@ const CASES = [
     },
     kind: 'model',
     bodyKeys: [],
+    keyless: false,
   },
   {
     resource: 'ussd',
@@ -499,6 +529,7 @@ const CASES = [
     },
     kind: 'status',
     bodyKeys: [],
+    keyless: false,
   },
   {
     resource: 'sms',
@@ -519,6 +550,7 @@ const CASES = [
     },
     kind: 'model',
     bodyKeys: ['number', 'message'],
+    keyless: false,
   },
   {
     resource: 'sms',
@@ -539,6 +571,7 @@ const CASES = [
     },
     kind: 'model',
     bodyKeys: ['contact_id', 'message'],
+    keyless: false,
   },
   {
     resource: 'sms',
@@ -559,6 +592,7 @@ const CASES = [
     },
     kind: 'model',
     bodyKeys: ['replied_to_sms_id', 'message'],
+    keyless: false,
   },
   {
     resource: 'ussd',
@@ -573,6 +607,7 @@ const CASES = [
     },
     kind: 'status',
     bodyKeys: [],
+    keyless: false,
   },
   {
     resource: 'sms',
@@ -588,6 +623,7 @@ const CASES = [
     },
     kind: 'page',
     bodyKeys: [],
+    keyless: false,
   },
   {
     resource: 'contacts',
@@ -606,6 +642,7 @@ const CASES = [
     },
     kind: 'model',
     bodyKeys: ['data'],
+    keyless: false,
   },
   {
     resource: 'callScenarios',
@@ -621,6 +658,7 @@ const CASES = [
     },
     kind: 'page',
     bodyKeys: [],
+    keyless: false,
   },
   {
     resource: 'callScenarios',
@@ -643,6 +681,7 @@ const CASES = [
     },
     kind: 'model',
     bodyKeys: ['name', 'is_call_record', 'dongle_id', 'call_scenario_type_id', 'tmp_file_id'],
+    keyless: false,
   },
   {
     resource: 'callScenarios',
@@ -657,6 +696,7 @@ const CASES = [
     },
     kind: 'model',
     bodyKeys: [],
+    keyless: false,
   },
   {
     resource: 'callScenarios',
@@ -671,6 +711,7 @@ const CASES = [
     },
     kind: 'model',
     bodyKeys: [],
+    keyless: false,
   },
   {
     resource: 'callScenarios',
@@ -685,6 +726,7 @@ const CASES = [
     },
     kind: 'status',
     bodyKeys: [],
+    keyless: false,
   },
   {
     resource: 'callScenarios',
@@ -699,6 +741,7 @@ const CASES = [
     },
     kind: 'model',
     bodyKeys: [],
+    keyless: false,
   },
   {
     resource: 'followUpSmsSettings',
@@ -714,6 +757,7 @@ const CASES = [
     },
     kind: 'page',
     bodyKeys: [],
+    keyless: false,
   },
   {
     resource: 'followUpSmsSettings',
@@ -734,6 +778,7 @@ const CASES = [
     },
     kind: 'model',
     bodyKeys: ['dongle_id', 'name', 'text'],
+    keyless: false,
   },
   {
     resource: 'followUpSmsSettings',
@@ -748,6 +793,7 @@ const CASES = [
     },
     kind: 'model',
     bodyKeys: [],
+    keyless: false,
   },
   {
     resource: 'followUpSmsSettings',
@@ -769,6 +815,7 @@ const CASES = [
     },
     kind: 'model',
     bodyKeys: ['dongle_id', 'name', 'text'],
+    keyless: false,
   },
   {
     resource: 'followUpSmsSettings',
@@ -783,6 +830,7 @@ const CASES = [
     },
     kind: 'status',
     bodyKeys: [],
+    keyless: false,
   },
   {
     resource: 'dongles',
@@ -797,6 +845,7 @@ const CASES = [
     },
     kind: 'model',
     bodyKeys: [],
+    keyless: false,
   },
   {
     resource: 'dongles',
@@ -811,6 +860,7 @@ const CASES = [
     },
     kind: 'status',
     bodyKeys: [],
+    keyless: false,
   },
   {
     resource: 'dongles',
@@ -825,6 +875,7 @@ const CASES = [
     },
     kind: 'status',
     bodyKeys: [],
+    keyless: false,
   },
   {
     resource: 'dongles',
@@ -845,6 +896,7 @@ const CASES = [
     },
     kind: 'status',
     bodyKeys: ['hotspot_name', 'hotspot_password'],
+    keyless: false,
   },
   {
     resource: 'dongles',
@@ -866,6 +918,7 @@ const CASES = [
     },
     kind: 'status',
     bodyKeys: ['ssid', 'password', 'wifi_extender_mode'],
+    keyless: false,
   },
   {
     resource: 'dongles',
@@ -880,6 +933,7 @@ const CASES = [
     },
     kind: 'status',
     bodyKeys: [],
+    keyless: false,
   },
   {
     resource: 'dongles',
@@ -894,6 +948,7 @@ const CASES = [
     },
     kind: 'status',
     bodyKeys: [],
+    keyless: false,
   },
   {
     resource: 'dongles',
@@ -913,6 +968,7 @@ const CASES = [
     },
     kind: 'status',
     bodyKeys: ['is_enabled'],
+    keyless: false,
   },
   {
     resource: 'dongles',
@@ -932,6 +988,7 @@ const CASES = [
     },
     kind: 'status',
     bodyKeys: ['is_enabled'],
+    keyless: false,
   },
   {
     resource: 'dongles',
@@ -951,6 +1008,7 @@ const CASES = [
     },
     kind: 'status',
     bodyKeys: ['is_enabled'],
+    keyless: false,
   },
   {
     resource: 'dongles',
@@ -970,6 +1028,7 @@ const CASES = [
     },
     kind: 'status',
     bodyKeys: ['number'],
+    keyless: false,
   },
   {
     resource: 'publicVpn',
@@ -984,6 +1043,7 @@ const CASES = [
     },
     kind: 'status',
     bodyKeys: [],
+    keyless: false,
   },
   {
     resource: 'publicVpn',
@@ -998,6 +1058,7 @@ const CASES = [
     },
     kind: 'status',
     bodyKeys: [],
+    keyless: false,
   },
   {
     resource: 'publicVpn',
@@ -1012,6 +1073,7 @@ const CASES = [
     },
     kind: 'status',
     bodyKeys: [],
+    keyless: false,
   },
   {
     resource: 'publicVpn',
@@ -1026,6 +1088,7 @@ const CASES = [
     },
     kind: 'listKey',
     bodyKeys: [],
+    keyless: false,
   },
   {
     resource: 'socksProxies',
@@ -1041,6 +1104,7 @@ const CASES = [
     },
     kind: 'page',
     bodyKeys: [],
+    keyless: false,
   },
   {
     resource: 'socksProxies',
@@ -1061,6 +1125,7 @@ const CASES = [
     },
     kind: 'model',
     bodyKeys: ['dongle_id', 'password', 'allowed_ips'],
+    keyless: false,
   },
   {
     resource: 'socksProxies',
@@ -1075,6 +1140,7 @@ const CASES = [
     },
     kind: 'model',
     bodyKeys: [],
+    keyless: false,
   },
   {
     resource: 'socksProxies',
@@ -1095,6 +1161,7 @@ const CASES = [
     },
     kind: 'model',
     bodyKeys: ['password', 'allowed_ips'],
+    keyless: false,
   },
   {
     resource: 'socksProxies',
@@ -1109,6 +1176,7 @@ const CASES = [
     },
     kind: 'status',
     bodyKeys: [],
+    keyless: false,
   },
   {
     resource: 'files',
@@ -1119,6 +1187,7 @@ const CASES = [
     response: null,
     kind: 'bytes',
     bodyKeys: [],
+    keyless: false,
   },
   {
     resource: 'files',
@@ -1129,6 +1198,7 @@ const CASES = [
     response: null,
     kind: 'bytes',
     bodyKeys: [],
+    keyless: false,
   },
   {
     resource: 'sms',
@@ -1144,6 +1214,7 @@ const CASES = [
     },
     kind: 'page',
     bodyKeys: [],
+    keyless: false,
   },
   {
     resource: 'dongles',
@@ -1158,6 +1229,7 @@ const CASES = [
     },
     kind: 'model',
     bodyKeys: [],
+    keyless: false,
   },
   {
     resource: 'dongles',
@@ -1172,6 +1244,7 @@ const CASES = [
     },
     kind: 'model',
     bodyKeys: [],
+    keyless: false,
   },
   {
     resource: 'sms',
@@ -1187,6 +1260,7 @@ const CASES = [
     },
     kind: 'page',
     bodyKeys: [],
+    keyless: false,
   },
   {
     resource: 'sms',
@@ -1201,6 +1275,7 @@ const CASES = [
     },
     kind: 'model',
     bodyKeys: [],
+    keyless: false,
   },
   {
     resource: 'sms',
@@ -1215,6 +1290,7 @@ const CASES = [
     },
     kind: 'model',
     bodyKeys: [],
+    keyless: false,
   },
   {
     resource: 'sms',
@@ -1227,6 +1303,7 @@ const CASES = [
     },
     kind: 'none',
     bodyKeys: [],
+    keyless: false,
   },
   {
     resource: 'calls',
@@ -1241,6 +1318,7 @@ const CASES = [
     },
     kind: 'model',
     bodyKeys: [],
+    keyless: false,
   },
   {
     resource: 'calls',
@@ -1255,6 +1333,7 @@ const CASES = [
     },
     kind: 'model',
     bodyKeys: [],
+    keyless: false,
   },
   {
     resource: 'calls',
@@ -1267,6 +1346,7 @@ const CASES = [
     },
     kind: 'none',
     bodyKeys: [],
+    keyless: false,
   },
   {
     resource: 'dongles',
@@ -1283,6 +1363,7 @@ const CASES = [
     },
     kind: 'result',
     bodyKeys: [],
+    keyless: false,
   },
   {
     resource: 'dongles',
@@ -1299,6 +1380,7 @@ const CASES = [
     },
     kind: 'result',
     bodyKeys: [],
+    keyless: false,
   },
   {
     resource: 'sipUsers',
@@ -1313,6 +1395,7 @@ const CASES = [
     },
     kind: 'listKey',
     bodyKeys: [],
+    keyless: false,
   },
   {
     resource: 'sipUsers',
@@ -1327,6 +1410,7 @@ const CASES = [
     },
     kind: 'model',
     bodyKeys: [],
+    keyless: false,
   },
   {
     resource: 'dongles',
@@ -1339,6 +1423,7 @@ const CASES = [
     },
     kind: 'list',
     bodyKeys: [],
+    keyless: false,
   },
   {
     resource: 'files',
@@ -1358,6 +1443,7 @@ const CASES = [
     },
     kind: 'model',
     bodyKeys: ['file_base64', 'file_name', 'scenario'],
+    keyless: false,
   },
   {
     resource: 'files',
@@ -1378,6 +1464,7 @@ const CASES = [
     },
     kind: 'model',
     bodyKeys: ['text', 'voice', 'language'],
+    keyless: false,
   },
   {
     resource: 'plans',
@@ -1392,6 +1479,7 @@ const CASES = [
     },
     kind: 'model',
     bodyKeys: [],
+    keyless: true,
   },
 ];
 
@@ -1446,6 +1534,22 @@ for (const c of CASES) {
         break;
       default:
         assert.deepEqual(result, { ok: 1 });
+    }
+
+    const keylessCalls = [];
+    const keyless = new Teleleo({
+      apiKey: null,
+      baseURL: BASE_URL,
+      maxRetries: 0,
+      fetch: fakeFetch(c.response, keylessCalls),
+    });
+    if (c.keyless) {
+      await keyless[c.resource][c.method](...c.args);
+      assert.equal(keylessCalls.length, 1);
+      assert.equal('auth-key' in keylessCalls[0].init.headers, false);
+    } else {
+      await assert.rejects(async () => keyless[c.resource][c.method](...c.args), TeleleoError);
+      assert.equal(keylessCalls.length, 0);
     }
   });
 }

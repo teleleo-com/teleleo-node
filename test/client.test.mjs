@@ -85,8 +85,9 @@ describe('configuration', () => {
     delete process.env.TELELEO_API_KEY;
     assert.throws(
       () => new Teleleo(),
-      (e) => e instanceof TeleleoError && /TELELEO_API_KEY/.test(e.message),
+      (e) => e instanceof TeleleoError && /TELELEO_API_KEY/.test(e.message) && /apiKey: null/.test(e.message),
     );
+    assert.throws(() => new Teleleo({ apiKey: '' }), TeleleoError);
   });
 
   test('headers', async () => {
@@ -106,6 +107,58 @@ describe('configuration', () => {
     assert.equal(copy.baseURL, BASE_URL);
     assert.equal(copy.timeout, 5000);
     assert.equal(copy.maxRetries, 0);
+  });
+});
+
+describe('client without a key', () => {
+  const catalog = { currency: 'GBP', subscriptions: [], products: [], updated_at: '2026-12-01 10:00:00' };
+
+  test('plans.getCatalog sends no auth-key, even when TELELEO_API_KEY is set', async () => {
+    process.env.TELELEO_API_KEY = 'env-key';
+    const { fetch, calls } = mockFetch(json(200, { data: catalog }));
+    const c = new Teleleo({ apiKey: null, baseURL: BASE_URL, fetch });
+    assert.equal(c.apiKey, null);
+    assert.deepEqual(await c.plans.getCatalog({ currency: 'EUR' }), catalog);
+    assert.equal(calls.length, 1);
+    assert.equal(calls[0].init.method, 'GET');
+    assert.equal(calls[0].url.pathname, '/react_api/plan');
+    assert.equal(calls[0].url.searchParams.get('currency'), 'EUR');
+    assert.equal('auth-key' in calls[0].init.headers, false);
+  });
+
+  test('a method that needs a key throws before sending', async () => {
+    const { fetch, calls } = mockFetch(json(200, { data: { dongles: [] } }));
+    const c = new Teleleo({ apiKey: null, baseURL: BASE_URL, fetch });
+    await assert.rejects(
+      c.dongles.get(1),
+      (e) => e instanceof TeleleoError && /GET \/dongle\/1 needs an API key/.test(e.message),
+    );
+    await assert.rejects(async () => {
+      for await (const _ of c.dongles.list()) break;
+    }, TeleleoError);
+    await assert.rejects(c.files.download('a'), TeleleoError);
+    await assert.rejects(c.sms.send(1, { number: '+447700900123', message: 'hi' }), TeleleoError);
+    assert.equal(calls.length, 0);
+  });
+
+  test('a client with a key sends it with plans.getCatalog too', async () => {
+    const { fetch, calls } = mockFetch(json(200, { data: catalog }));
+    await client(fetch).plans.getCatalog();
+    assert.equal(calls[0].init.headers['auth-key'], 'test-key');
+    assert.equal(calls[0].url.searchParams.has('currency'), false);
+  });
+
+  test('withOptions drops or adds the key', async () => {
+    const { fetch, calls } = mockFetch(json(200, { data: catalog }));
+    const keyless = client(fetch).withOptions({ apiKey: null });
+    assert.equal(keyless.apiKey, null);
+    await keyless.plans.getCatalog();
+    assert.equal('auth-key' in calls[0].init.headers, false);
+    await assert.rejects(keyless.dongles.get(1), TeleleoError);
+
+    const keyed = keyless.withOptions({ apiKey: 'other-key' });
+    await keyed.dongles.get(1);
+    assert.equal(calls[1].init.headers['auth-key'], 'other-key');
   });
 });
 
