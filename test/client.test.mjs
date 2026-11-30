@@ -160,6 +160,28 @@ describe('client without a key', () => {
     await keyed.dongles.get(1);
     assert.equal(calls[1].init.headers['auth-key'], 'other-key');
   });
+
+  test('withOptions with apiKey undefined does not read TELELEO_API_KEY again', async () => {
+    process.env.TELELEO_API_KEY = 'env-key';
+    const { fetch, calls } = mockFetch(json(200, { data: catalog }));
+    const copy = new Teleleo({ apiKey: null, baseURL: BASE_URL, fetch }).withOptions({
+      apiKey: undefined,
+      timeout: 5000,
+    });
+    assert.equal(copy.apiKey, null);
+    await copy.plans.getCatalog();
+    assert.equal('auth-key' in calls[0].init.headers, false);
+    await assert.rejects(copy.dongles.get(1), TeleleoError);
+    assert.equal(calls.length, 1);
+
+    const keyed = client(fetch);
+    for (const options of [{}, { apiKey: undefined }]) {
+      const keyedCopy = keyed.withOptions(options);
+      assert.equal(keyedCopy.apiKey, 'test-key');
+      await keyedCopy.plans.getCatalog();
+      assert.equal(calls.at(-1).init.headers['auth-key'], 'test-key');
+    }
+  });
 });
 
 describe('request encoding', () => {
