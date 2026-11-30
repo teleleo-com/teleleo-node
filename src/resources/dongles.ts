@@ -9,6 +9,7 @@ import type {
   DongleNetworkInfo,
   DongleSimIdentifiers,
   DongleStatistic,
+  DongleWifiClientList,
 } from '../types/models.js';
 import type {
   DonglesEnableWifiExtenderParams,
@@ -61,6 +62,21 @@ export class DonglesResource extends APIResource {
    */
   reboot(dongleId: number, options?: RequestOptions): Promise<boolean> {
     return this._client.request('POST', `/dongle/${pathParam(dongleId)}/reboot`, { options }).then(asStatus);
+  }
+
+  /**
+   * List devices on modem Wi-Fi.
+   *
+   * Devices connected to the Wi-Fi hotspot of the modem. The modem is asked only when this is called; its answer, a failure included, is kept for 20 seconds: a call within that time gets it without asking the modem again, and updated_at tells when the modem answered. Turning Wi-Fi on or off and new Wi-Fi credentials drop the kept answer. The computer on USB is not in the list. Available from modem firmware 4.5.8; older firmware answers 409 DONGLE_WIFI_CLIENT_LIST_NOT_SUPPORTED_EXCEPTION.
+   *
+   * @param dongleId - ID of the dongle
+   *
+   * Error codes (`errorMessage`): REQUEST_VALIDATION_EXCEPTION, DONGLE_NOT_FOUND_EXCEPTION, DONGLE_WIFI_CLIENT_LIST_DONGLE_OFFLINE_EXCEPTION, DONGLE_WIFI_CLIENT_LIST_DONGLE_BUSY_EXCEPTION, DONGLE_WIFI_CLIENT_LIST_NOT_SUPPORTED_EXCEPTION, DONGLE_WIFI_CLIENT_LIST_DONGLE_UNAVAILABLE_EXCEPTION.
+   */
+  listWifiClients(dongleId: number, options?: RequestOptions): Promise<DongleWifiClientList> {
+    return this._client
+      .request('GET', `/dongle/${pathParam(dongleId)}/wifi/clients`, { options })
+      .then((data) => data as DongleWifiClientList);
   }
 
   /**
@@ -226,7 +242,7 @@ export class DonglesResource extends APIResource {
    *
    * @param dongleId - Identifier in the path
    *
-   * Error codes (`errorMessage`): DONGLE_ERROR_DONGLE_NOT_FOUND, PUBLIC_API_FIELD_FORBIDDEN.
+   * Error codes (`errorMessage`): REQUEST_VALIDATION_EXCEPTION, DONGLE_ERROR_DONGLE_NOT_FOUND, PUBLIC_API_FIELD_FORBIDDEN.
    */
   update(dongleId: number, params: DonglesUpdateParams = {}, options?: RequestOptions): Promise<Dongle> {
     return this._client

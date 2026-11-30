@@ -65,6 +65,22 @@ export const CallStatus = {
 /** 1: Created, 2: Enqueued, 3: Sent, 4: Received (answered), 5: Not received, 6: Canceled, 7: Missed */
 export type CallStatus = (typeof CallStatus)[keyof typeof CallStatus];
 
+/**
+ * 1: Processing (usually a couple of minutes after the call), 2: Ready, 3: Failed (the speech could not be recognised)
+ */
+export const CallTranscriptStatus = {
+  /** Processing (usually a couple of minutes after the call) */
+  PROCESSING: 1,
+  /** Ready */
+  READY: 2,
+  /** Failed (the speech could not be recognised) */
+  FAILED: 3,
+} as const;
+/**
+ * 1: Processing (usually a couple of minutes after the call), 2: Ready, 3: Failed (the speech could not be recognised)
+ */
+export type CallTranscriptStatus = (typeof CallTranscriptStatus)[keyof typeof CallTranscriptStatus];
+
 /** 1: Outgoing, 2: Incoming, 3: Robotics incoming, 4: Robotics outgoing */
 export const CallType = {
   /** Outgoing */
@@ -208,28 +224,34 @@ export const SmsSourceType = {
 export type SmsSourceType = (typeof SmsSourceType)[keyof typeof SmsSourceType];
 
 /**
- * 1: Sended - accepted by the mobile network (about a second after creation), not delivered to the handset; 2: Received (incoming); 3: Not received - the network refused it; 4: Created; 5: Enqueued; 6: Canceled; 7: Incoming incomplete - not every part of a multipart SMS arrived
+ * 1: Sended - an outgoing SMS the modem took for the mobile network (about a second after creation); delivery to the handset is not confirmed yet; 2: Received - an incoming SMS arrived in full, or, for an outgoing SMS, the delivery report confirmed delivery to the handset (network_status_code 0); 3: Not received - an outgoing SMS was not delivered: the delivery report gave an error code (network_status_code), or no report came within about 5 minutes of status 1 (a later report still updates the status); 4: Created - not handed to the modem yet (a scheduled SMS waits for scheduled_at); 5: Enqueued - in the send queue; 6: Canceled - an outgoing SMS that was never sent: a scheduled SMS the user canceled in the web app, or the send failed (no active subscription, SMS sending is off for the modem, the account is blocked, the modem was unreachable or could not send it); 7: Incoming incomplete - not every part of a multipart SMS arrived
  */
 export const SmsStatus = {
   /**
-   * Sended - accepted by the mobile network (about a second after creation), not delivered to the handset
+   * Sended - an outgoing SMS the modem took for the mobile network (about a second after creation); delivery to the handset is not confirmed yet
    */
   SENT: 1,
-  /** Received (incoming) */
+  /**
+   * Received - an incoming SMS arrived in full, or, for an outgoing SMS, the delivery report confirmed delivery to the handset (network_status_code 0)
+   */
   RECEIVED: 2,
-  /** Not received - the network refused it */
+  /**
+   * Not received - an outgoing SMS was not delivered: the delivery report gave an error code (network_status_code), or no report came within about 5 minutes of status 1 (a later report still updates the status)
+   */
   NOT_RECEIVED: 3,
-  /** Created */
+  /** Created - not handed to the modem yet (a scheduled SMS waits for scheduled_at) */
   CREATED: 4,
-  /** Enqueued */
+  /** Enqueued - in the send queue */
   ENQUEUED: 5,
-  /** Canceled */
+  /**
+   * Canceled - an outgoing SMS that was never sent: a scheduled SMS the user canceled in the web app, or the send failed (no active subscription, SMS sending is off for the modem, the account is blocked, the modem was unreachable or could not send it)
+   */
   CANCELED: 6,
   /** Incoming incomplete - not every part of a multipart SMS arrived */
   INCOMING_INCOMPLETE: 7,
 } as const;
 /**
- * 1: Sended - accepted by the mobile network (about a second after creation), not delivered to the handset; 2: Received (incoming); 3: Not received - the network refused it; 4: Created; 5: Enqueued; 6: Canceled; 7: Incoming incomplete - not every part of a multipart SMS arrived
+ * 1: Sended - an outgoing SMS the modem took for the mobile network (about a second after creation); delivery to the handset is not confirmed yet; 2: Received - an incoming SMS arrived in full, or, for an outgoing SMS, the delivery report confirmed delivery to the handset (network_status_code 0); 3: Not received - an outgoing SMS was not delivered: the delivery report gave an error code (network_status_code), or no report came within about 5 minutes of status 1 (a later report still updates the status); 4: Created - not handed to the modem yet (a scheduled SMS waits for scheduled_at); 5: Enqueued - in the send queue; 6: Canceled - an outgoing SMS that was never sent: a scheduled SMS the user canceled in the web app, or the send failed (no active subscription, SMS sending is off for the modem, the account is blocked, the modem was unreachable or could not send it); 7: Incoming incomplete - not every part of a multipart SMS arrived
  */
 export type SmsStatus = (typeof SmsStatus)[keyof typeof SmsStatus];
 

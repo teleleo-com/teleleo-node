@@ -10,6 +10,7 @@ Modems of the account and their commands: reboot, Wi-Fi, Wi-Fi extender, number,
 |---|---|---|---|
 | `list(params?)` | `GET /dongle` | `PagePromise<DongleListItem>` | List modems |
 | `reboot(dongleId)` | `POST /dongle/{dongle_id}/reboot` | `Promise<boolean>` | Reboot modem |
+| `listWifiClients(dongleId)` | `GET /dongle/{dongle_id}/wifi/clients` | `Promise<DongleWifiClientList>` | List devices on modem Wi-Fi |
 | `enableWifi(dongleId)` | `POST /dongle/{dongle_id}/wifi/enable` | `Promise<boolean>` | Enable modem Wi-Fi |
 | `disableWifi(dongleId)` | `POST /dongle/{dongle_id}/wifi/disable` | `Promise<boolean>` | Disable modem Wi-Fi |
 | `setWifiCredentials(dongleId, params)` | `POST /dongle/{dongle_id}/wifi/credentials` | `Promise<boolean>` | Set modem Wi-Fi credentials |
@@ -42,11 +43,12 @@ SMS of the modems: history, sending, replies, threads.
 
 ## `client.calls`
 
-Calls of the modems: history, outgoing calls.
+Calls of the modems: history, outgoing calls, transcripts.
 
 | Method | HTTP | Returns | Description |
 |---|---|---|---|
 | `list(params?)` | `GET /call` | `PagePromise<Call>` | List calls |
+| `getTranscript(callId)` | `GET /call/{call_id}/transcript` | `Promise<CallTranscript>` | Get call transcript |
 | `create(dongleId, params?)` | `POST /dongle/{dongle_id}/call` | `Promise<Call>` | Make call |
 | `get(dongleId, callId)` | `GET /dongle/{dongle_id}/call/{call_id}` | `Promise<Call>` | Get call |
 | `delete(dongleId, callId)` | `DELETE /dongle/{dongle_id}/call/{call_id}` | `Promise<void>` | Delete call |

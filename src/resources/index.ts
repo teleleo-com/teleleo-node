@@ -39,7 +39,7 @@ export interface Resources {
   readonly dongles: DonglesResource;
   /** SMS of the modems: history, sending, replies, threads. */
   readonly sms: SmsResource;
-  /** Calls of the modems: history, outgoing calls. */
+  /** Calls of the modems: history, outgoing calls, transcripts. */
   readonly calls: CallsResource;
   /** USSD requests through a modem. */
   readonly ussd: UssdResource;

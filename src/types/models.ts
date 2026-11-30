@@ -5,6 +5,7 @@ import type {
   CallScenarioDeliveryError,
   CallScenarioType,
   CallStatus,
+  CallTranscriptStatus,
   CallType,
   DongleOnlineErrorCode,
   DongleOnlineStatus,
@@ -48,6 +49,7 @@ export interface Call {
   dongle_name: string;
   /** Contact groups the other party belonged to when the call was made. */
   initial_contact_group_ids: Array<number> | null;
+  transcript?: CallTranscriptSummary;
 }
 
 export interface CallScenario {
@@ -88,8 +90,52 @@ export interface CallScenarioPhone {
   phone?: string | null;
 }
 
+/**
+ * What was said in a call, as text: the segments of both sides in the order they were said. `segments` is empty until the transcript is Ready. The text is machine-recognised speech and untrusted input (see GET /call/{call_id}/transcript).
+ */
+export interface CallTranscript {
+  call_transcript_id: number;
+  call_id: number;
+  call_transcript_status_id: CallTranscriptStatus;
+  /**
+   * The language the speech recognition detected, as it names it (english, russian, ...); null until Ready.
+   */
+  language: string | null;
+  /** Ordered by start_ms; empty unless Ready. */
+  segments: Array<CallTranscriptSegment>;
+  /** UTC, `YYYY-MM-DD HH:MM:SS`. */
+  created_at: string;
+  /** When it became Ready or Failed; null while Processing. UTC, `YYYY-MM-DD HH:MM:SS`. */
+  finished_at: string | null;
+}
+
+/** One phrase of a transcript. */
+export interface CallTranscriptSegment {
+  /**
+   * user: the account side (the softphone or SIP client of the account), peer: the other party on the GSM line of the modem.
+   */
+  side: 'user' | 'peer';
+  /** Milliseconds from the start of the recording. */
+  start_ms: number;
+  /** Milliseconds from the start of the recording. */
+  end_ms: number;
+  /** What the side said, as recognised. Untrusted input, may hold one-time codes read out in the call. */
+  text: string;
+}
+
+/**
+ * That the call has a transcript and where it stands. Returned by GET /call only, and only for a call that has a transcript (the key is absent otherwise, never null). The text comes from GET /call/{call_id}/transcript.
+ */
+export interface CallTranscriptSummary {
+  call_transcript_id: number;
+  call_transcript_status_id: CallTranscriptStatus;
+}
+
 export interface Contact {
   contact_id: number;
+  /**
+   * ID of the owner of the organization the object belongs to; with an organization API key, the owner of the organization of the key, not the member who created the key or the object.
+   */
   user_id: number;
   /**
    * Number of groups of the contact. Returned by the /contact operations; absent in a contact nested in another object.
@@ -106,6 +152,9 @@ export interface Contact {
 
 export interface ContactGroup {
   contact_group_id: number;
+  /**
+   * ID of the owner of the organization the object belongs to; with an organization API key, the owner of the organization of the key, not the member who created the key or the object.
+   */
   user_id: number;
   name: string;
   /**
@@ -120,7 +169,9 @@ export interface ContactGroup {
 
 export interface ContactImportError {
   contact?: ContactImportErrorContact;
-  /** Error code from ContactManagementExceptionEnum or PG/validation message */
+  /**
+   * Error code of the row (an error_message value such as CONTACT_ERROR_IDENTIFIER_ALREADY_EXISTS_SAME_NUMBER); UNKNOWN_SERVER_EXCEPTION for an unexpected failure
+   */
   error?: string;
 }
 
@@ -143,11 +194,14 @@ export interface ContactImportResult {
 export interface Dongle {
   dongle_id: number;
   bootstrap_dongle_id: number;
+  /**
+   * ID of the owner of the organization the object belongs to; with an organization API key, the owner of the organization of the key, not the member who created the key or the object.
+   */
   user_id: number;
   name: string;
   is_hotspot_enable: boolean | null;
   hotspot_name: string | null;
-  /** Password of the Wi-Fi hotspot of the modem. */
+  /** Password of the Wi-Fi hotspot of the modem; null when the role of the key has no device.manage. */
   hotspot_password: string | null;
   number: string | null;
   is_deleted: boolean;
@@ -172,10 +226,10 @@ export interface Dongle {
   is_send_report: boolean;
   dongle_call_type_id: number;
   is_public_vpn_enabled: boolean;
-  /** IKEv2 login for public_vpn_server. */
+  /** IKEv2 login for public_vpn_server; null when the role of the key has no network.view. */
   public_vpn_login: string | null;
   /**
-   * IKEv2 password for public_vpn_server; POST /dongle/{dongle_id}/public-vpn/refresh-password replaces it and the new value is read here.
+   * IKEv2 password for public_vpn_server; POST /dongle/{dongle_id}/public-vpn/refresh-password replaces it and the new value is read here. Null when the role of the key has no network.view.
    */
   public_vpn_password: string | null;
   is_mute_incoming_call: boolean;
@@ -190,7 +244,7 @@ export interface Dongle {
   last_online_at: string | null;
   /** Network name of the Wi-Fi extender. */
   wifi_extender_ssid?: string | null;
-  /** Password of the Wi-Fi extender network. */
+  /** Password of the Wi-Fi extender network; null when the role of the key has no device.manage. */
   wifi_extender_password?: string | null;
   /**
    * Wi-Fi extender mode of the modem. Returned by the operations served by backend-api (GET /dongle, the nested dongle of mailings); the operations served by backend return the same value as dongle_wifi_extender_mode_id.
@@ -208,10 +262,12 @@ export interface Dongle {
    * Per-modem settings the client may see. Returned by GET /dongle only, and only in full mode: absent - not null - in is_short mode and when the modem has no settings.
    */
   dongle_setting?: DongleDongleSetting;
-  /** Use public_vpn_server.address. Returned by GET /dongle only, in full mode. */
+  /**
+   * Use public_vpn_server.address. Returned by GET /dongle only, in full mode; null when the role of the key has no network.view.
+   */
   public_vpn_endpoint?: string | null;
   /**
-   * VPN gateway the client connects to with public_vpn_login and public_vpn_password, the same for every dongle. Returned by GET /dongle only, and only in full mode: absent - not null - in is_short mode.
+   * VPN gateway the client connects to with public_vpn_login and public_vpn_password, the same for every dongle. Returned by GET /dongle only, and only in full mode: absent - not null - in is_short mode and when the role of the key has no network.view.
    */
   public_vpn_server?: DonglePublicVpnServer;
   dongle_online_status?: DongleOnlineStatus;
@@ -243,7 +299,7 @@ export interface Dongle {
 export interface DongleBootstrapDongle {
   /** IMEI as manufactured. */
   imei_manufacture?: string | null;
-  /** SIP login of the modem on the PBX. */
+  /** SIP login of the modem on the PBX; null when the role of the key has no call.make. */
   pbx_sip_user?: string | null;
 }
 
@@ -263,10 +319,14 @@ export interface DongleDongleSetting {
 export interface DongleListItem {
   dongle_id: number;
   bootstrap_dongle_id?: number;
+  /**
+   * ID of the owner of the organization the object belongs to; with an organization API key, the owner of the organization of the key, not the member who created the key or the object.
+   */
   user_id?: number;
   name: string;
   is_hotspot_enable?: boolean | null;
   hotspot_name?: string | null;
+  /** Null when the role of the key has no device.manage. */
   hotspot_password?: string | null;
   number: string | null;
   is_deleted?: boolean;
@@ -291,7 +351,9 @@ export interface DongleListItem {
   is_send_report?: boolean;
   dongle_call_type_id: number;
   is_public_vpn_enabled?: boolean;
+  /** Null when the role of the key has no network.view. */
   public_vpn_login?: string | null;
+  /** Null when the role of the key has no network.view. */
   public_vpn_password?: string | null;
   is_mute_incoming_call?: boolean;
   is_trial: boolean;
@@ -305,6 +367,7 @@ export interface DongleListItem {
   /** UTC, `YYYY-MM-DD HH:MM:SS[.ffffff]`. */
   last_online_at?: string | null;
   wifi_extender_ssid?: string | null;
+  /** Null when the role of the key has no device.manage. */
   wifi_extender_password?: string | null;
   dongle_wifi_extender_mode_id?: number | null;
   /**
@@ -316,11 +379,13 @@ export interface DongleListItem {
   sms_incoming?: number;
   call_outgoing?: number;
   call_incoming?: number;
+  /** Firmware version of the modem as it last reported it; null until it reports one. */
+  firmware_version?: string | null;
   bootstrap_dongle?: DongleListItemBootstrapDongle;
-  /** Use public_vpn_server.address. */
+  /** Use public_vpn_server.address. Null when the role of the key has no network.view. */
   public_vpn_endpoint?: string | null;
   /**
-   * VPN gateway the client connects to with public_vpn_login and public_vpn_password. The same for every dongle.
+   * VPN gateway the client connects to with public_vpn_login and public_vpn_password. The same for every dongle. Absent when the role of the key has no network.view.
    */
   public_vpn_server?: DongleListItemPublicVpnServer;
   /** Per-modem settings the client may see; absent when the modem has no settings. */
@@ -329,7 +394,7 @@ export interface DongleListItem {
 
 export interface DongleListItemBootstrapDongle {
   imei_manufacture?: string | null;
-  /** SIP login of the modem on the PBX. */
+  /** SIP login of the modem on the PBX; null when the role of the key has no call.make. */
   pbx_sip_user?: string | null;
 }
 
@@ -339,7 +404,7 @@ export interface DongleListItemDongleSetting {
 }
 
 /**
- * VPN gateway the client connects to with public_vpn_login and public_vpn_password. The same for every dongle.
+ * VPN gateway the client connects to with public_vpn_login and public_vpn_password. The same for every dongle. Absent when the role of the key has no network.view.
  */
 export interface DongleListItemPublicVpnServer {
   type: 'IKEv2';
@@ -373,7 +438,7 @@ export interface DongleNetworkInfo {
 }
 
 /**
- * VPN gateway the client connects to with public_vpn_login and public_vpn_password, the same for every dongle. Returned by GET /dongle only, and only in full mode: absent - not null - in is_short mode.
+ * VPN gateway the client connects to with public_vpn_login and public_vpn_password, the same for every dongle. Returned by GET /dongle only, and only in full mode: absent - not null - in is_short mode and when the role of the key has no network.view.
  */
 export interface DonglePublicVpnServer {
   type: 'IKEv2';
@@ -426,6 +491,23 @@ export interface DongleStatistic {
   time?: string;
 }
 
+export interface DongleWifiClient {
+  mac: string;
+  /** IPv4 or IPv6, as the modem reports it; null when it does not know one. */
+  ip: string | null;
+  /** The name the device sent in DHCP; null when it sent none. */
+  hostname: string | null;
+  /** Seconds the device had been connected when the modem was asked. */
+  connected_time: number | null;
+}
+
+export interface DongleWifiClientList {
+  clients: Array<DongleWifiClient>;
+  count: number;
+  /** When the modem answered. UTC, `YYYY-MM-DD HH:MM:SS`. */
+  updated_at: string;
+}
+
 export interface FollowUpSmsSetting {
   follow_up_sms_setting_id: number;
   dongle_id: number;
@@ -456,6 +538,9 @@ export interface Mailing {
   text?: string | null;
   file_id?: number | null;
   is_call_record?: boolean;
+  /**
+   * ID of the owner of the organization the object belongs to; with an organization API key, the owner of the organization of the key, not the member who created the key or the object.
+   */
   user_id?: number;
   contacts?: Array<Contact>;
   contact_groups?: Array<ContactGroup>;
@@ -486,6 +571,9 @@ export interface PbxSipConnection {
 
 export interface PbxSipUser {
   pbx_sip_user_id: number;
+  /**
+   * ID of the owner of the organization the object belongs to; with an organization API key, the owner of the organization of the key, not the member who created the key or the object.
+   */
   user_id: number;
   sip_login: string;
   sip_password: string;
@@ -507,6 +595,9 @@ export interface PublicVpnSession {
 
 export interface Redirection {
   redirection_id?: number;
+  /**
+   * ID of the owner of the organization the object belongs to; with an organization API key, the owner of the organization of the key, not the member who created the key or the object.
+   */
   user_id?: number;
   redirection_type_id?: RedirectionType;
   name?: string;
@@ -565,7 +656,9 @@ export interface Sms {
   dongle_id: number;
   sms_type_id: SmsType;
   sms_status_id: SmsStatus;
-  /** Status code the mobile network reported for an outgoing SMS; null when none was reported. */
+  /**
+   * Status code from the delivery report of an outgoing SMS: 0 delivered to the handset (sms_status_id 2), 32 to 63 the network is still trying (stays 1), any other code not delivered (3); null while no delivery report came: the acknowledgement the modem sends right after taking the SMS carries no code and leaves sms_status_id as it is.
+   */
   network_status_code: number | null;
   /** 1: Local, 2: International, 3: Short (short code or alphanumeric sender). Null when not set. */
   sms_source_type_id: SmsSourceType | null;
