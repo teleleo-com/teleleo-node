@@ -792,6 +792,22 @@ export interface FilesGenerateSpeechParams {
 
 /** Parameters of `client.plans.getCatalog()`. */
 export interface PlansGetCatalogParams {
-  /** The currency of the prices. Any other value answers 400 PLAN_CURRENCY_NOT_SUPPORTED. */
+  /**
+   * Deprecated since 1.4.0: read the price in the currency you need from prices, which carries every currency. The currency of the deprecated field price, and nothing else: the subscriptions, products and prices listed are the same for every value. Any other value answers 400 PLAN_CURRENCY_NOT_SUPPORTED. Defaults to `GBP`.
+   *
+   * @deprecated
+   */
   currency?: 'GBP' | 'EUR';
+}
+
+/** Parameters of `client.pricing.get()`. */
+export interface PricingGetParams {
+  /**
+   * The Teleleo site the answer is for: it picks the features listed, in the order of that site. A site that lists no features answers an empty features list. Any other value answers 400 PRICING_SITE_NOT_SUPPORTED. Defaults to `main`.
+   */
+  site?: 'main' | 'corp' | 'ai' | 'it';
+  /**
+   * The language of the names and the features: English, Spanish, French or simplified Chinese. A text without a translation is answered in English. Any other value (lower case only, zh-CN as written) answers 400 PRICING_LANGUAGE_NOT_SUPPORTED. Defaults to `en`.
+   */
+  lang?: 'en' | 'es' | 'fr' | 'zh-CN';
 }

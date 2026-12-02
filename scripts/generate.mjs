@@ -32,6 +32,7 @@ const RESOURCES = {
   socksProxies: ['SocksProxies', 'DongleSocksProxy', 'socks-proxies'],
   sipUsers: ['SipUsers', 'Sip', 'sip-users'],
   files: ['Files', 'File', 'files'],
+  pricing: ['Pricing', 'Pricing', 'pricing'],
   plans: ['Plans', 'Plan', 'plans'],
 };
 
@@ -123,7 +124,25 @@ const OPERATIONS = {
   getTmpFile: ['files', 'downloadTmp'],
   uploadTmpFile: ['files', 'uploadTmp'],
   generateSpeech: ['files', 'generateSpeech'],
+  getPricing: ['pricing', 'get'],
   getPlanList: ['plans', 'getCatalog'],
+};
+
+// Deprecated operation -> the operations to use instead, named in its @deprecated tag.
+const REPLACED_BY = {
+  createMailing: ['createSmsMailing', 'createCallMailing'],
+  getPlanList: ['getPricing'],
+};
+
+// Fields the API no longer sends, kept on the type (optional and @deprecated) so code that reads them still
+// compiles: model -> { field: [type, description] }.
+const REMOVED_FIELDS = {
+  PlanCatalog: {
+    currency: [
+      "'GBP' | 'EUR'",
+      'Removed from the API in 1.4.1: the answer no longer has it, so it is `undefined`. The currency of `price` is the `currency` parameter of `plans.getCatalog()` (GBP by default); every entry of `prices` names its own currency.',
+    ],
+  },
 };
 
 const WRAPPER_MODEL_NAMES = { ContactImportResponse: 'ContactImportResult' };
@@ -165,8 +184,11 @@ const camel = (name) => {
 
 const propKey = (name) => (/^[A-Za-z_$][A-Za-z0-9_$]*$/.test(name) ? name : JSON.stringify(name));
 
-function jsdoc(text, indent) {
-  const body = (text ?? '').trim().replace(/\*\//g, '*\\/');
+function jsdoc(text, indent, deprecated = null) {
+  let body = (text ?? '').trim();
+  if (deprecated !== null)
+    body = `${body}${body ? '\n\n' : ''}@deprecated${deprecated ? ` ${deprecated}` : ''}`;
+  body = body.replace(/\*\//g, '*\\/');
   if (!body) return [];
   const lines = body.split('\n');
   if (lines.length === 1 && lines[0].length + indent.length < 100) return [`${indent}/** ${lines[0]} */`];
@@ -290,7 +312,13 @@ function ensureModel(name, schema) {
       required: required.has(prop),
       nullable: Boolean(propSchema.nullable),
       description,
+      deprecated: Boolean(propSchema.deprecated),
     });
+  }
+  for (const [prop, [type, description]] of Object.entries(REMOVED_FIELDS[name] ?? {})) {
+    if (schema.properties?.[prop])
+      throw new Error(`${name}.${prop} is in the spec again; remove it from REMOVED_FIELDS`);
+    model.fields.push({ name: prop, type, required: false, nullable: false, description, deprecated: true });
   }
 }
 
@@ -335,6 +363,7 @@ function ensureNestedParam(name) {
       type: paramType(propSchema, prop),
       required: required.has(prop),
       description: propSchema.description ?? '',
+      deprecated: Boolean(propSchema.deprecated),
     });
   }
 }
@@ -411,12 +440,14 @@ for (const [path, pathItem] of Object.entries(spec.paths)) {
     for (const p of params) {
       if (p.in !== 'query') continue;
       queryNames.push(p.name);
+      const byDefault = p.schema?.default === undefined ? '' : ` Defaults to \`${p.schema.default}\`.`;
       fields.push({
         wire: p.name,
         name: p.name.replace('[]', ''),
         type: paramType(p.schema ?? {}, p.name),
         required: Boolean(p.required),
-        description: p.description ?? '',
+        description: `${p.description ?? ''}${byDefault}`.trim(),
+        deprecated: Boolean(p.deprecated || p.schema?.deprecated),
         location: 'query',
       });
     }
@@ -436,6 +467,7 @@ for (const [path, pathItem] of Object.entries(spec.paths)) {
           type: paramType(propSchema, prop),
           required: required.has(prop) && !single,
           description: propSchema.description ?? '',
+          deprecated: Boolean(propSchema.deprecated),
           location: 'body',
           defaultValue: single,
         });
@@ -459,12 +491,32 @@ for (const [path, pathItem] of Object.entries(spec.paths)) {
       minFirmware: op['x-min-firmware'] == null ? null : String(op['x-min-firmware']),
       // `security: []`: the operation needs no API key.
       keyless: Array.isArray(op.security) && op.security.length === 0,
+      deprecated: Boolean(op.deprecated),
+      sunset: op['x-sunset'] == null ? null : String(op['x-sunset']),
       ...response,
     });
   }
 }
 const missing = Object.keys(OPERATIONS).filter((id) => !OPS.some((o) => o.opId === id));
 if (missing.length) throw new Error(`OPERATIONS lists unknown operationIds: ${missing.join(', ')}`);
+for (const [opId, replacements] of Object.entries(REPLACED_BY)) {
+  if (!OPERATIONS[opId] || replacements.some((r) => !OPERATIONS[r]))
+    throw new Error(`REPLACED_BY names an unknown operationId: ${opId} -> ${replacements.join(', ')}`);
+}
+
+const callName = (opId) => `${OPERATIONS[opId][0]}.${OPERATIONS[opId][1]}()`;
+
+/** What to use instead of a deprecated operation and when the API removes it. */
+function deprecationText(op, code = (s) => s) {
+  const parts = [];
+  const replacements = REPLACED_BY[op.opId];
+  if (replacements) parts.push(`Use ${replacements.map((r) => code(callName(r))).join(' or ')}.`);
+  if (op.sunset)
+    parts.push(
+      `${code(`${op.httpMethod} ${op.path}`)} is removed in Teleleo API v2, not before ${op.sunset}.`,
+    );
+  return parts.join(' ');
+}
 
 const allNames = [
   ...ENUM_DEFS.map((e) => e.typeName),
@@ -505,7 +557,7 @@ function emitModels() {
     body.push(...jsdoc(model.description, ''));
     body.push(`export interface ${name} {`);
     for (const f of model.fields) {
-      body.push(...jsdoc(f.description, '  '));
+      body.push(...jsdoc(f.description, '  ', f.deprecated ? '' : null));
       body.push(`  ${propKey(f.name)}${f.required ? '' : '?'}: ${f.type}${f.nullable ? ' | null' : ''};`);
     }
     body.push('}', '');
@@ -527,7 +579,7 @@ function emitParams() {
     body.push(...jsdoc(entry.description, ''));
     body.push(`export interface ${name}Param {`);
     for (const f of entry.fields) {
-      body.push(...jsdoc(f.description, '  '));
+      body.push(...jsdoc(f.description, '  ', f.deprecated ? '' : null));
       body.push(`  ${propKey(f.name)}${f.required ? '' : '?'}: ${f.type};`);
     }
     body.push('}', '');
@@ -536,7 +588,7 @@ function emitParams() {
     body.push(...jsdoc(`Parameters of \`client.${op.resource}.${op.method}()\`.`, ''));
     body.push(`export interface ${op.paramsType} {`);
     for (const f of op.fields) {
-      body.push(...jsdoc(f.description, '  '));
+      body.push(...jsdoc(f.description, '  ', f.deprecated ? '' : null));
       body.push(`  ${propKey(f.name)}${f.required ? '' : '?'}: ${f.type};`);
     }
     body.push('}', '');
@@ -589,7 +641,7 @@ function methodDoc(op) {
     );
   // keep @param tags together after the description
   const text = lines.join('\n').replace(/\n(@param)/, '\n\n$1');
-  return jsdoc(text, '  ');
+  return jsdoc(text, '  ', op.deprecated ? deprecationText(op, (s) => `\`${s}\``) : null);
 }
 
 function methodLines(op) {
@@ -708,7 +760,9 @@ function emitResourcesIndex() {
 
 function emitApiMd() {
   const keyless = OPS.filter((o) => o.keyless).map((o) => `\`${o.resource}.${o.method}()\``);
-  const except = keyless.length ? ` except ${keyless.join(', ')}` : '';
+  const keylessNames =
+    keyless.length > 1 ? `${keyless.slice(0, -1).join(', ')} and ${keyless.at(-1)}` : (keyless[0] ?? '');
+  const except = keyless.length ? ` except ${keylessNames}` : '';
   const out = [
     '# API reference',
     '',
@@ -720,11 +774,11 @@ function emitApiMd() {
   if (keyless.length)
     out.push(
       '',
-      `${keyless.join(', ')} needs no key: a client made with \`new Teleleo({ apiKey: null })\` can call it, and any other method of such a client throws \`TeleleoError\` without sending the request. A key the client has is sent with it, and it must be valid.`,
+      `${keylessNames} ${keyless.length > 1 ? 'need' : 'needs'} no key: a client made with \`new Teleleo({ apiKey: null })\` can call ${keyless.length > 1 ? 'them' : 'it'}, and any other method of such a client throws \`TeleleoError\` without sending the request. A key the client has is sent with ${keyless.length > 1 ? 'them' : 'it'}, and it must be valid.`,
     );
   out.push(
     '',
-    'The API works only for modems with an active subscription (a trial counts): a method that names a modem without one throws `BadRequestError` with `errorMessage` `BILLING_ERROR_IDENTIFIER_DONGLE_SUBSCRIPTION_NOT_ACTIVE`, and so does any method when no modem of the organization has one. `dongles.list()`, `dongles.get()` and `plans.getCatalog()` are not gated. See [Subscription](README.md#subscription).',
+    'The API works only for modems with an active subscription (a trial counts): a method that names a modem without one throws `BadRequestError` with `errorMessage` `BILLING_ERROR_IDENTIFIER_DONGLE_SUBSCRIPTION_NOT_ACTIVE`, and so does any method when no modem of the organization has one. `dongles.list()`, `dongles.get()` and the methods that need no key are not gated. See [Subscription](README.md#subscription).',
   );
   for (const [prop, [, tag]] of Object.entries(RESOURCES)) {
     out.push(
@@ -741,8 +795,11 @@ function emitApiMd() {
       if (op.paramsType) args.push(op.fields.some((f) => f.required) ? 'params' : 'params?');
       const ret = op.kind === 'page' ? op.type : `Promise<${op.type}>`;
       const caps = op.keyless ? 'no key needed' : op.capabilities.map((c) => `\`${c}\``).join(', ');
+      const summary = op.deprecated
+        ? `**Deprecated.** ${op.summary}. ${deprecationText(op, (s) => `\`${s}\``)}`.trim()
+        : op.summary;
       out.push(
-        `| \`${op.method}(${args.join(', ')})\` | \`${op.httpMethod} ${op.path}\` | \`${ret}\` | ${caps} | ${op.summary} |`,
+        `| \`${op.method}(${args.join(', ')})\` | \`${op.httpMethod} ${op.path}\` | \`${ret}\` | ${caps} | ${summary} |`,
       );
     }
   }
