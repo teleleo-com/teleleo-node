@@ -141,14 +141,12 @@ describe('client without a key', () => {
     assert.equal(calls.length, 0);
   });
 
-  test('a client with a key sends it with pricing.get and plans.getCatalog too', async () => {
+  test('a client with a key sends it with pricing.get too', async () => {
     const { fetch, calls } = mockFetch(json(200, { data: pricing }));
     await client(fetch).pricing.get();
-    await client(fetch).plans.getCatalog();
-    for (const call of calls) assert.equal(call.init.headers['auth-key'], 'test-key');
+    assert.equal(calls[0].init.headers['auth-key'], 'test-key');
     assert.equal(calls[0].url.searchParams.has('site'), false);
     assert.equal(calls[0].url.searchParams.has('lang'), false);
-    assert.equal(calls[1].url.searchParams.has('currency'), false);
   });
 
   test('withOptions drops or adds the key', async () => {
@@ -295,107 +293,6 @@ describe('pricing', () => {
   test('a key that is sent must be valid', async () => {
     const { fetch, calls } = mockFetch(json(401, { error_message: 'UNAUTHORIZED_EXCEPTION' }));
     await assert.rejects(client(fetch).pricing.get(), AuthenticationError);
-    assert.equal(calls[0].init.headers['auth-key'], 'test-key');
-  });
-});
-
-describe('plans (deprecated)', () => {
-  // The answer of GET /plan since API 1.4.1 for currency=EUR: no currency of the answer, prices of every
-  // currency, price null where the item has no EUR price, the trial of a new modem.
-  const catalog = {
-    subscriptions: [
-      {
-        plan: 'monthly',
-        name: 'Monthly',
-        period_type: 'month',
-        period: 1,
-        price: '12.00',
-        prices: [
-          { currency: 'GBP', value: 10 },
-          { currency: 'EUR', value: 12 },
-        ],
-        features: ['SMS and calls of your SIM from the web and the app'],
-      },
-    ],
-    products: [
-      {
-        handle: 'teleleo-modem',
-        title: 'Teleleo Modem',
-        price: null,
-        prices: [{ currency: 'GBP', value: 35 }],
-        subscription_months: null,
-        features: [],
-        url: 'https://teleleo.com/products/teleleo-modem',
-        is_available: true,
-      },
-    ],
-    trial: { period_type: 'day', period: 30 },
-    updated_at: '2026-12-01 10:00:00',
-  };
-
-  test('the catalog of API 1.4.1 comes back as sent', async () => {
-    const { fetch, calls } = mockFetch(json(200, { data: catalog }));
-    const result = await keylessClient(fetch).plans.getCatalog({ currency: 'EUR' });
-    assert.deepEqual(result, catalog);
-    assert.equal(calls[0].url.pathname, '/react_api/plan');
-    assert.equal(calls[0].url.searchParams.get('currency'), 'EUR');
-    assert.equal('auth-key' in calls[0].init.headers, false);
-    assert.equal(result.currency, undefined); // removed from the API in 1.4.1
-    assert.equal(result.subscriptions[0].price, '12.00');
-    assert.deepEqual(result.subscriptions[0].prices[1], { currency: 'EUR', value: 12 });
-    assert.equal(result.products[0].price, null);
-    assert.deepEqual(result.trial, { period_type: 'day', period: 30 });
-  });
-
-  test('an unsupported currency is a BadRequestError and is not retried', async () => {
-    const { fetch, calls } = mockFetch(
-      json(400, {
-        is_successful: false,
-        code: 400,
-        error_message: 'PLAN_CURRENCY_NOT_SUPPORTED',
-        error_details: ['currency: USD is not supported'],
-        request_id: 'r-2',
-      }),
-    );
-    await assert.rejects(keylessClient(fetch).plans.getCatalog({ currency: 'USD' }), (e) => {
-      assert.ok(e instanceof BadRequestError, e.constructor.name);
-      assert.equal(e.status, 400);
-      assert.equal(e.errorMessage, 'PLAN_CURRENCY_NOT_SUPPORTED');
-      return true;
-    });
-    assert.equal(calls.length, 1);
-    assert.equal(calls[0].url.searchParams.get('currency'), 'USD');
-  });
-
-  test('503 waits for the seconds of Retry-After and repeats', async () => {
-    const waits = recordWaits(20_000);
-    const { fetch, calls } = mockFetch(
-      json(503, { error_message: 'PLAN_CATALOG_UNAVAILABLE' }, { 'retry-after': '42' }),
-      json(200, { data: catalog }),
-    );
-    const result = await keylessClient(fetch, { timeout: 20_000 }).plans.getCatalog();
-    assert.deepEqual(result, catalog);
-    assert.equal(calls.length, 2);
-    assert.deepEqual(waits, [42_000]);
-  });
-
-  test('503 gives up after the retries with InternalServerError', async () => {
-    const { fetch, calls } = mockFetch(
-      json(503, { error_message: 'PLAN_CATALOG_UNAVAILABLE' }, { 'retry-after': '1' }),
-    );
-    await assert.rejects(keylessClient(fetch).plans.getCatalog(), (e) => {
-      assert.ok(e instanceof InternalServerError, e.constructor.name);
-      assert.equal(e.status, 503);
-      assert.equal(e.errorMessage, 'PLAN_CATALOG_UNAVAILABLE');
-      assert.equal(e.headers.get('retry-after'), '1');
-      return true;
-    });
-    assert.equal(calls.length, 3);
-  });
-
-  test('a key that is sent must be valid', async () => {
-    const { fetch, calls } = mockFetch(json(401, { error_message: 'UNAUTHORIZED_EXCEPTION' }));
-    await assert.rejects(client(fetch).plans.getCatalog(), AuthenticationError);
     assert.equal(calls[0].init.headers['auth-key'], 'test-key');
   });
 });

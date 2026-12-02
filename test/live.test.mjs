@@ -60,16 +60,6 @@ describe('live API (read-only)', { skip: !enabled && 'set TELELEO_LIVE_TESTS=1 a
     }
   });
 
-  test('plans without a key', async () => {
-    const catalog = await client.withOptions({ apiKey: null }).plans.getCatalog();
-    assert.equal(catalog.trial.period_type, 'day');
-    assert.ok(Array.isArray(catalog.subscriptions) && Array.isArray(catalog.products));
-    for (const item of [...catalog.subscriptions, ...catalog.products]) {
-      if (item.price !== null) assert.match(item.price, /^\d+\.\d{2}$/);
-      for (const price of item.prices) assert.ok(['GBP', 'EUR'].includes(price.currency) && price.value >= 0);
-    }
-  });
-
   test('errors', async () => {
     await assert.rejects(client.contacts.get(2_000_000_000), NotFoundError);
     await assert.rejects(

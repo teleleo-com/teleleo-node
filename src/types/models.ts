@@ -610,113 +610,14 @@ export interface PbxSipUser {
   pbx_sip_connections: Array<PbxSipConnection>;
 }
 
-/**
- * The prices of Teleleo in every currency, what each plan or product includes and the trial of a new modem (see GET /plan).
- */
-export interface PlanCatalog {
-  /**
-   * The subscriptions of the cabinet, one per plan, in the order Teleleo shows them; monthly before yearly unless that order says otherwise.
-   */
-  subscriptions: Array<PlanSubscription>;
-  /**
-   * The products of the store, one per handle, the modem alone first (subscription_months null), then by subscription_months ascending, then by title. Only the products of the handles listed in PlanProduct are answered; another product of the store is not.
-   */
-  products: Array<PlanProduct>;
-  trial: PlanTrial;
-  /**
-   * When the prices of this answer were read, the oldest read among the currencies in prices; up to 24 hours old when they could not be read since (see GET /plan). UTC, `YYYY-MM-DD HH:MM:SS[.ffffff]`.
-   */
-  updated_at: string;
-  /**
-   * Removed from the API in 1.4.1: the answer no longer has it, so it is `undefined`. The currency of `price` is the `currency` parameter of `plans.getCatalog()` (GBP by default); every entry of `prices` names its own currency.
-   *
-   * @deprecated
-   */
-  currency?: 'GBP' | 'EUR';
-}
-
-/** A price in one currency. */
-export interface PlanPrice {
-  /** The currency of value. */
-  currency: 'GBP' | 'EUR';
-  /**
-   * The amount in units of the currency, a number with at most two digits after the point: 10 for 10.00, 9.99 for 9.99.
-   */
-  value: number;
-}
-
-/** A product of the Teleleo store. */
-export interface PlanProduct {
-  /**
-   * The key of the product, which never changes: look the product up by it. One of teleleo-modem (the modem alone), teleleo-modem-1-month, teleleo-modem-6-months, teleleo-modem-12-months (the modem with 1, 6 or 12 months of subscription) and teleleo-modem-lifetime (the modem with a lifetime subscription); a new product gets a new key. It is not read from the store: when the store moves the page of the product, url changes and handle does not.
-   */
-  handle: string;
-  /** The name of the product in the store. */
-  title: string;
-  /**
-   * Deprecated since 1.4.0: use prices. The lowest price of the product in the currency of the currency parameter (GBP by default), a decimal with two digits after the point; the same amount as the entry of prices in that currency. Null when the product has no price in that currency: its market does not sell it, or the prices of that currency cannot be read now (see GET /plan).
-   *
-   * @deprecated
-   */
-  price: string | null;
-  /**
-   * The lowest price of the product in every currency whose market sells it, one entry per currency, GBP first, then EUR. A currency whose market does not sell the product, or whose prices cannot be read now (see GET /plan), is left out, never null.
-   */
-  prices: Array<PlanPrice>;
-  /** The months of subscription that come with the modem; null for the modem alone. */
-  subscription_months: number | null;
-  /**
-   * What the product includes, one line each, in the order to show them; empty when the store does not describe it.
-   */
-  features: Array<string>;
-  /** The page of the product in the store. It follows the store, so it may change; handle does not. */
-  url: string;
-  /** Whether the store sells the product now. */
-  is_available: boolean;
-}
-
-/** A subscription of the cabinet; a subscription is paid per modem. */
-export interface PlanSubscription {
-  /** The plan: the key of the subscription, which never changes. */
-  plan: 'monthly' | 'yearly';
-  /** The name of the plan to show. */
-  name: string;
-  /** The unit of the billing period. */
-  period_type: 'month' | 'year';
-  /** The length of the billing period, in period_type. */
-  period: number;
-  /**
-   * Deprecated since 1.4.0: use prices. The price of one billing period in the currency of the currency parameter (GBP by default), a decimal with two digits after the point; the same amount as the entry of prices in that currency. Null when the plan has no price in that currency: it is not sold in it, or the prices of that currency cannot be read now (see GET /plan).
-   *
-   * @deprecated
-   */
-  price: string | null;
-  /**
-   * The price of one billing period in every currency the plan is sold in, one entry per currency, GBP first, then EUR. A currency the plan is not sold in, or whose prices cannot be read now (see GET /plan), is left out, never null.
-   */
-  prices: Array<PlanPrice>;
-  /**
-   * What the plan includes, one line each, in the order to show them; empty when Teleleo has not described the plan.
-   */
-  features: Array<string>;
-}
-
-/**
- * The free trial every new modem gets: it is counted from the first activation of the modem, and a subscription, or the months of subscription that come with a product, start after it.
- */
-export interface PlanTrial {
-  /** The unit of period. */
-  period_type: 'day';
-  /** The length of the trial, in period_type. */
-  period: number;
-}
-
 /** The prices and texts of a Teleleo site (see GET /pricing). */
 export interface Pricing {
-  /** The subscriptions of the cabinet, one per id, in the order of GET /plan. */
+  /**
+   * The subscriptions of the cabinet, one per id, in the order Teleleo shows them; monthly before yearly unless that order says otherwise.
+   */
   subscriptions: Array<PricingSubscription>;
   /**
-   * The products of the store, one per id, in the order of GET /plan; a product of the store without one of the ids is not listed.
+   * The products of the store, one per id: the ones without months of subscription (prepaid null or lifetime) first, then by the months of prepaid ascending, then by the name in English. A product of the store without one of the ids is not listed.
    */
   products: Array<PricingProduct>;
   /**
@@ -754,7 +655,7 @@ export interface PricingPrices {
 /** A product of the Teleleo store. */
 export interface PricingProduct {
   /**
-   * The key of the product, which never changes: look the product up by it (handle of GET /plan). One of teleleo-modem (the modem alone), teleleo-modem-lifetime (the modem with a lifetime subscription), teleleo-modem-1-month, teleleo-modem-6-months and teleleo-modem-12-months (the modem with 1, 6 or 12 months of subscription); a new product gets a new key.
+   * The key of the product, which never changes: look the product up by it. One of teleleo-modem (the modem alone), teleleo-modem-lifetime (the modem with a lifetime subscription), teleleo-modem-1-month, teleleo-modem-6-months and teleleo-modem-12-months (the modem with 1, 6 or 12 months of subscription); a new product gets a new key.
    */
   id: string;
   /** The name of the product in the store, in lang; in English without a translation. */
@@ -776,7 +677,7 @@ export interface PricingProduct {
 
 /** A subscription of the cabinet; a subscription is paid per modem. */
 export interface PricingSubscription {
-  /** The plan: the key of the subscription, which never changes (plan of GET /plan). */
+  /** The plan: the key of the subscription, which never changes. */
   id: 'monthly' | 'yearly';
   /** The name of the plan in lang, in English without a translation. */
   name: string;

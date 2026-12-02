@@ -790,16 +790,6 @@ export interface FilesGenerateSpeechParams {
   language: 'en-GB' | 'it-IT' | 'tr-TR' | 'de-DE' | 'es-ES' | 'pt-PT' | 'fr-FR';
 }
 
-/** Parameters of `client.plans.getCatalog()`. */
-export interface PlansGetCatalogParams {
-  /**
-   * Deprecated since 1.4.0: read the price in the currency you need from prices, which carries every currency. The currency of the deprecated field price, and nothing else: the subscriptions, products and prices listed are the same for every value. Any other value answers 400 PLAN_CURRENCY_NOT_SUPPORTED. Defaults to `GBP`.
-   *
-   * @deprecated
-   */
-  currency?: 'GBP' | 'EUR';
-}
-
 /** Parameters of `client.pricing.get()`. */
 export interface PricingGetParams {
   /**

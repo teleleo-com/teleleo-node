@@ -1,10 +1,10 @@
 # API reference
 
-Every method of the `Teleleo` client, generated from [`spec/openapi.yaml`](spec/openapi.yaml) (Teleleo API 1.5.0). Types are exported from the package root.
+Every method of the `Teleleo` client, generated from [`spec/openapi.yaml`](spec/openapi.yaml) (Teleleo API 1.6.0). Types are exported from the package root.
 
-Every method except `plans.getCatalog()` and `pricing.get()` needs the API key, sent in the `auth-key` header. Use an organization API key (`tlk_...`): create it in the Teleleo cabinet, in the team settings of the organization (API keys), with a role. The Capability column names what the role of the key needs for a method; a key without it gets `PermissionDeniedError` with `errorMessage` `ORGANIZATION_CAPABILITY_FORBIDDEN`. Roles and rate limits are described in the README: [Authentication](README.md#authentication), [Rate limits](README.md#rate-limits). The legacy user key (cabinet Settings → API key) has every capability, but it is deprecated and will be removed in API v2.
+Every method except `pricing.get()` needs the API key, sent in the `auth-key` header. Use an organization API key (`tlk_...`): create it in the Teleleo cabinet, in the team settings of the organization (API keys), with a role. The Capability column names what the role of the key needs for a method; a key without it gets `PermissionDeniedError` with `errorMessage` `ORGANIZATION_CAPABILITY_FORBIDDEN`. Roles and rate limits are described in the README: [Authentication](README.md#authentication), [Rate limits](README.md#rate-limits). The legacy user key (cabinet Settings → API key) has every capability, but it is deprecated and will be removed in API v2.
 
-`plans.getCatalog()` and `pricing.get()` need no key: a client made with `new Teleleo({ apiKey: null })` can call them, and any other method of such a client throws `TeleleoError` without sending the request. A key the client has is sent with them, and it must be valid.
+`pricing.get()` needs no key: a client made with `new Teleleo({ apiKey: null })` can call it, and any other method of such a client throws `TeleleoError` without sending the request. A key the client has is sent with it, and it must be valid.
 
 The API works only for modems with an active subscription (a trial counts): a method that names a modem without one throws `BadRequestError` with `errorMessage` `BILLING_ERROR_IDENTIFIER_DONGLE_SUBSCRIPTION_NOT_ACTIVE`, and so does any method when no modem of the organization has one. `dongles.list()`, `dongles.get()` and the methods that need no key are not gated. See [Subscription](README.md#subscription).
 
@@ -199,11 +199,3 @@ Prices and texts of a Teleleo site: the subscriptions, the products and the feat
 | Method | HTTP | Returns | Capability | Description |
 |---|---|---|---|---|
 | `get(params?)` | `GET /pricing` | `Promise<Pricing>` | no key needed | Prices and texts of a Teleleo site |
-
-## `client.plans`
-
-Prices of Teleleo: the subscriptions of the cabinet and the products of the store. Public, without a key. Deprecated: use Pricing.
-
-| Method | HTTP | Returns | Capability | Description |
-|---|---|---|---|---|
-| `getCatalog(params?)` | `GET /plan` | `Promise<PlanCatalog>` | no key needed | **Deprecated.** List plans and prices. Use `pricing.get()`. `GET /plan` is removed in Teleleo API v2, not before 2027-03-10. |

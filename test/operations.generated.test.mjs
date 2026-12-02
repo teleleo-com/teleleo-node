@@ -1467,21 +1467,6 @@ const CASES = [
     keyless: false,
   },
   {
-    resource: 'plans',
-    method: 'getCatalog',
-    args: [],
-    http: 'GET',
-    path: '/plan',
-    response: {
-      data: {
-        ok: 1,
-      },
-    },
-    kind: 'model',
-    bodyKeys: [],
-    keyless: true,
-  },
-  {
     resource: 'pricing',
     method: 'get',
     args: [],
@@ -1570,5 +1555,5 @@ for (const c of CASES) {
 }
 
 test('every operation is covered', () => {
-  assert.equal(CASES.length, 88);
+  assert.equal(CASES.length, 87);
 });
