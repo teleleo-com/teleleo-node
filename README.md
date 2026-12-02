@@ -44,7 +44,7 @@ The client sends the key in the `auth-key` header of every request.
 
 - **Organization API key** (`tlk_...`) - the key to use. Create it in the Teleleo cabinet, in the team settings of the organization (API keys), with a role: `owner`, `admin`, `member` or `viewer`. The key acts in its own organization only, with the rights of its role: a method the role may not call throws `PermissionDeniedError` with `errorMessage` `ORGANIZATION_CAPABILITY_FORBIDDEN`. The key is rate limited, see [Rate limits](#rate-limits).
 - **Legacy user key** (Settings → API key) - deprecated, removed in API v2. It still works, with every right of its owner, in the owner's personal organization, and spends the request budget of its owner (see [Rate limits](#rate-limits)). Move to an organization API key.
-- **No key** - `pricing.get()`, the prices of Teleleo, is public, and so is the deprecated `plans.getCatalog()`. `new Teleleo({ apiKey: null })` makes a client without a key, even when `TELELEO_API_KEY` is set: it can call these two, and any other method throws `TeleleoError` before anything is sent. A client with a key sends it with them too, so the key must be valid. See [Prices](#prices).
+- **No key** - `pricing.get()`, the prices of Teleleo, is public. `new Teleleo({ apiKey: null })` makes a client without a key, even when `TELELEO_API_KEY` is set: it can call `pricing.get()`, and any other method throws `TeleleoError` before anything is sent. A client with a key sends it with `pricing.get()` too, so the key must be valid. See [Prices](#prices).
 
 What each role may do is listed in the [API documentation](https://github.com/teleleo-com/teleleo-openapi) (Roles and capabilities). The capability a method needs is in its doc comment and in the Capability column of [api.md](api.md).
 
@@ -151,13 +151,7 @@ for (const feature of pricing.features) console.log(`- ${feature.text}`);
 
 The answer is cached for 5 minutes. When the prices cannot be read, the API serves the last good ones for up to 24 hours; with nothing to serve it answers 503 `PRICING_UNAVAILABLE` with `Retry-After`, and the client waits that long and repeats the request within `maxRetries`, then throws `InternalServerError`. Another `site` or `lang` throws `BadRequestError` with `PRICING_SITE_NOT_SUPPORTED` or `PRICING_LANGUAGE_NOT_SUPPORTED`. `examples/pricing.ts` prints the prices of a site.
 
-#### Plans (deprecated)
-
-`plans.getCatalog()` (`GET /plan`) still works, but it is deprecated (`@deprecated` in its doc comment): the API removes `GET /plan` in v2, not before 2027-03-10. Move to `pricing.get()`: it lists the same subscriptions and products with the same prices, and `plan` and `handle` of the catalog are `id` there. Since Teleleo API 1.4.1 the catalog has changed:
-
-- `catalog.currency` is no longer sent, so it is `undefined`; the type keeps it as an optional, deprecated field. The `currency` parameter (GBP by default) picks only the currency of `price`.
-- `price` is `null` when the item has no price in that currency, and is typed `string | null`. `prices` lists the price in every currency as `{ currency, value }`, with `value` a number such as `10`.
-- `catalog.trial` is the free trial of a new modem; `plan` and `handle` are keys that never change, and `handle` no longer follows the address of the store page (`url` does).
+`plans.getCatalog()` of version 0.3.0 is gone: Teleleo API 1.6.0 removed `GET /plan`, and with 0.3.0 the method now throws `NotFoundError`. `pricing.get()` lists the same subscriptions and products: `id` is the former `plan` of a subscription and `handle` of a product, and every currency comes in one answer.
 
 ### Errors
 
@@ -202,7 +196,7 @@ API v1 answers 400, not 404, for a missing object; the library throws `NotFoundE
 
 The API works only for modems with an active subscription; a trial counts as one. A method that names a modem without one (in the path, in `dongle_id` or `dongle_ids`, or through a call, mailing, redirection, file or other object of that modem) throws `BadRequestError` with `errorMessage` `BILLING_ERROR_IDENTIFIER_DONGLE_SUBSCRIPTION_NOT_ACTIVE`. When no modem of the organization has a subscription, every method but the ones below throws it, contacts, contact groups and files included. Lists leave out the objects of modems without a subscription.
 
-`dongles.list()` and `dongles.get()` always answer, so you can see which modems are paid (`is_tariff_package_active` or `is_trial`); `pricing.get()` and `plans.getCatalog()` are not gated either. The subscription is paid in the Teleleo cabinet, which keeps working without one, and the API opens for the modem as soon as it is paid.
+`dongles.list()` and `dongles.get()` always answer, so you can see which modems are paid (`is_tariff_package_active` or `is_trial`); `pricing.get()` is not gated either. The subscription is paid in the Teleleo cabinet, which keeps working without one, and the API opens for the modem as soon as it is paid.
 
 ```ts
 import Teleleo, { BadRequestError } from 'teleleo';
@@ -230,7 +224,7 @@ try {
 
 ### Retries, timeouts and abort
 
-Requests that failed for a transient reason are repeated twice with exponential backoff: connection errors, 429 (after the `Retry-After` the API sends, see [Rate limits](#rate-limits)), and 408/502/503/504 for requests that are safe to repeat. When the answer carries `Retry-After` (429, and the 503 of `pricing.get()` and `plans.getCatalog()`), the client waits those seconds. A POST (sending an SMS, creating a call) is repeated only when the server could not have acted on it, so a retry never sends an SMS twice.
+Requests that failed for a transient reason are repeated twice with exponential backoff: connection errors, 429 (after the `Retry-After` the API sends, see [Rate limits](#rate-limits)), and 408/502/503/504 for requests that are safe to repeat. When the answer carries `Retry-After` (429, and the 503 of `pricing.get()`), the client waits those seconds. A POST (sending an SMS, creating a call) is repeated only when the server could not have acted on it, so a retry never sends an SMS twice.
 
 ```ts
 const client = new Teleleo({ timeout: 20_000, maxRetries: 3 });
@@ -265,14 +259,14 @@ The legacy user key spends the request budget of its owner: 1200 requests a minu
 
 ### Configuration
 
-| Option           | Environment variable | Default                                                                                     |
-| ---------------- | -------------------- | ------------------------------------------------------------------------------------------- |
-| `apiKey`         | `TELELEO_API_KEY`    | required; `null` for a client without a key (`pricing.get()` and `plans.getCatalog()` only) |
-| `baseURL`        | `TELELEO_BASE_URL`   | `https://app.teleleo.com/react_api`                                                         |
-| `timeout`        |                      | 60 000 ms                                                                                   |
-| `maxRetries`     |                      | 2                                                                                           |
-| `defaultHeaders` |                      |                                                                                             |
-| `fetch`          |                      | the global `fetch`; pass your own for proxies or custom agents                              |
+| Option           | Environment variable | Default                                                            |
+| ---------------- | -------------------- | ------------------------------------------------------------------ |
+| `apiKey`         | `TELELEO_API_KEY`    | required; `null` for a client without a key (`pricing.get()` only) |
+| `baseURL`        | `TELELEO_BASE_URL`   | `https://app.teleleo.com/react_api`                                |
+| `timeout`        |                      | 60 000 ms                                                          |
+| `maxRetries`     |                      | 2                                                                  |
+| `defaultHeaders` |                      |                                                                    |
+| `fetch`          |                      | the global `fetch`; pass your own for proxies or custom agents     |
 
 Every method also takes request options as its last argument: `headers`, `query`, `body`, `timeout`, `maxRetries`, `signal`. Use `query` and `body` to send a parameter the library does not have yet.
 

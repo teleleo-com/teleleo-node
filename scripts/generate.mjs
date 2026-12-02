@@ -33,7 +33,6 @@ const RESOURCES = {
   sipUsers: ['SipUsers', 'Sip', 'sip-users'],
   files: ['Files', 'File', 'files'],
   pricing: ['Pricing', 'Pricing', 'pricing'],
-  plans: ['Plans', 'Plan', 'plans'],
 };
 
 // operationId -> [client property, method name]. Every operation of the spec must be listed.
@@ -125,24 +124,11 @@ const OPERATIONS = {
   uploadTmpFile: ['files', 'uploadTmp'],
   generateSpeech: ['files', 'generateSpeech'],
   getPricing: ['pricing', 'get'],
-  getPlanList: ['plans', 'getCatalog'],
 };
 
 // Deprecated operation -> the operations to use instead, named in its @deprecated tag.
 const REPLACED_BY = {
   createMailing: ['createSmsMailing', 'createCallMailing'],
-  getPlanList: ['getPricing'],
-};
-
-// Fields the API no longer sends, kept on the type (optional and @deprecated) so code that reads them still
-// compiles: model -> { field: [type, description] }.
-const REMOVED_FIELDS = {
-  PlanCatalog: {
-    currency: [
-      "'GBP' | 'EUR'",
-      'Removed from the API in 1.4.1: the answer no longer has it, so it is `undefined`. The currency of `price` is the `currency` parameter of `plans.getCatalog()` (GBP by default); every entry of `prices` names its own currency.',
-    ],
-  },
 };
 
 const WRAPPER_MODEL_NAMES = { ContactImportResponse: 'ContactImportResult' };
@@ -314,11 +300,6 @@ function ensureModel(name, schema) {
       description,
       deprecated: Boolean(propSchema.deprecated),
     });
-  }
-  for (const [prop, [type, description]] of Object.entries(REMOVED_FIELDS[name] ?? {})) {
-    if (schema.properties?.[prop])
-      throw new Error(`${name}.${prop} is in the spec again; remove it from REMOVED_FIELDS`);
-    model.fields.push({ name: prop, type, required: false, nullable: false, description, deprecated: true });
   }
 }
 

@@ -16,7 +16,6 @@ import { SocksProxiesResource } from './socks-proxies.js';
 import { SipUsersResource } from './sip-users.js';
 import { FilesResource } from './files.js';
 import { PricingResource } from './pricing.js';
-import { PlansResource } from './plans.js';
 
 export {
   DonglesResource,
@@ -34,7 +33,6 @@ export {
   SipUsersResource,
   FilesResource,
   PricingResource,
-  PlansResource,
 };
 
 /** Resource groups of the client. */
@@ -71,10 +69,6 @@ export interface Resources {
    * Prices and texts of a Teleleo site: the subscriptions, the products and the features, in the language of the site. Public, without a key.
    */
   readonly pricing: PricingResource;
-  /**
-   * Prices of Teleleo: the subscriptions of the cabinet and the products of the store. Public, without a key. Deprecated: use Pricing.
-   */
-  readonly plans: PlansResource;
 }
 
 /** @internal */
@@ -95,6 +89,5 @@ export function createResources(client: BaseClient): Resources {
     sipUsers: new SipUsersResource(client),
     files: new FilesResource(client),
     pricing: new PricingResource(client),
-    plans: new PlansResource(client),
   };
 }
