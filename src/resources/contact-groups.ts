@@ -17,7 +17,7 @@ export class ContactGroupsResource extends APIResource {
    *
    * Contact groups of the account. Newest first by default (the id descending).
    *
-   * Error codes (`errorMessage`): REQUEST_VALIDATION_EXCEPTION.
+   * Error codes (`errorMessage`): REQUEST_VALIDATION_EXCEPTION, BILLING_ERROR_IDENTIFIER_DONGLE_SUBSCRIPTION_NOT_ACTIVE.
    *
    * Capability the role of an organization API key needs: `contact.view`.
    */
@@ -42,7 +42,7 @@ export class ContactGroupsResource extends APIResource {
    *
    * Creates a contact group with the given contacts.
    *
-   * Error codes (`errorMessage`): REQUEST_VALIDATION_EXCEPTION, CONTACT_GROUP_ERROR_WITH_SAME_NAME_ALREADY_EXIST, CONTACT_GROUP_ERROR_INVALID_CONTACT.
+   * Error codes (`errorMessage`): REQUEST_VALIDATION_EXCEPTION, CONTACT_GROUP_ERROR_WITH_SAME_NAME_ALREADY_EXIST, CONTACT_GROUP_ERROR_INVALID_CONTACT, BILLING_ERROR_IDENTIFIER_DONGLE_SUBSCRIPTION_NOT_ACTIVE.
    *
    * Capability the role of an organization API key needs: `contact.manage`.
    */
@@ -62,7 +62,7 @@ export class ContactGroupsResource extends APIResource {
    *
    * @param contactGroupId - Identifier in the path
    *
-   * Error codes (`errorMessage`): REQUEST_VALIDATION_EXCEPTION, CONTACT_GROUP_NOT_FOUND_EXCEPTION.
+   * Error codes (`errorMessage`): REQUEST_VALIDATION_EXCEPTION, CONTACT_GROUP_NOT_FOUND_EXCEPTION, BILLING_ERROR_IDENTIFIER_DONGLE_SUBSCRIPTION_NOT_ACTIVE.
    *
    * Capability the role of an organization API key needs: `contact.view`.
    */
@@ -79,7 +79,7 @@ export class ContactGroupsResource extends APIResource {
    *
    * @param contactGroupId - Identifier in the path
    *
-   * Error codes (`errorMessage`): REQUEST_VALIDATION_EXCEPTION, CONTACT_GROUP_NOT_FOUND_EXCEPTION, CONTACT_GROUP_ERROR_WITH_SAME_NAME_ALREADY_EXIST, CONTACT_GROUP_ERROR_INVALID_CONTACT.
+   * Error codes (`errorMessage`): REQUEST_VALIDATION_EXCEPTION, CONTACT_GROUP_NOT_FOUND_EXCEPTION, CONTACT_GROUP_ERROR_WITH_SAME_NAME_ALREADY_EXIST, CONTACT_GROUP_ERROR_INVALID_CONTACT, BILLING_ERROR_IDENTIFIER_DONGLE_SUBSCRIPTION_NOT_ACTIVE.
    *
    * Capability the role of an organization API key needs: `contact.manage`.
    */
@@ -103,7 +103,7 @@ export class ContactGroupsResource extends APIResource {
    *
    * @param contactGroupId - Identifier in the path
    *
-   * Error codes (`errorMessage`): REQUEST_VALIDATION_EXCEPTION, CONTACT_GROUP_NOT_FOUND_EXCEPTION, CONTACT_GROUP_ERROR_REDIRECTS_ARE_PRESENT_WHILE_DELETING_CONTACT_GROUP, CONTACT_GROUP_ERROR_MAILINGS_ARE_PRESENT_WHILE_DELETING_CONTACT_GROUP.
+   * Error codes (`errorMessage`): REQUEST_VALIDATION_EXCEPTION, CONTACT_GROUP_NOT_FOUND_EXCEPTION, CONTACT_GROUP_ERROR_REDIRECTS_ARE_PRESENT_WHILE_DELETING_CONTACT_GROUP, CONTACT_GROUP_ERROR_MAILINGS_ARE_PRESENT_WHILE_DELETING_CONTACT_GROUP, BILLING_ERROR_IDENTIFIER_DONGLE_SUBSCRIPTION_NOT_ACTIVE.
    *
    * Capability the role of an organization API key needs: `contact.manage`.
    */

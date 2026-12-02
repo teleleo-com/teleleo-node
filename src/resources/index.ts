@@ -15,6 +15,7 @@ import { PublicVpnResource } from './public-vpn.js';
 import { SocksProxiesResource } from './socks-proxies.js';
 import { SipUsersResource } from './sip-users.js';
 import { FilesResource } from './files.js';
+import { PlansResource } from './plans.js';
 
 export {
   DonglesResource,
@@ -31,6 +32,7 @@ export {
   SocksProxiesResource,
   SipUsersResource,
   FilesResource,
+  PlansResource,
 };
 
 /** Resource groups of the client. */
@@ -63,6 +65,10 @@ export interface Resources {
   readonly sipUsers: SipUsersResource;
   /** Downloads, temporary audio uploads and text-to-speech. */
   readonly files: FilesResource;
+  /**
+   * Prices of Teleleo: the subscriptions of the cabinet and the products of the store. Public, without a key.
+   */
+  readonly plans: PlansResource;
 }
 
 /** @internal */
@@ -82,5 +88,6 @@ export function createResources(client: BaseClient): Resources {
     socksProxies: new SocksProxiesResource(client),
     sipUsers: new SipUsersResource(client),
     files: new FilesResource(client),
+    plans: new PlansResource(client),
   };
 }

@@ -1,8 +1,12 @@
 # API reference
 
-Every method of the `Teleleo` client, generated from [`spec/openapi.yaml`](spec/openapi.yaml) (Teleleo API 1.2.0). Types are exported from the package root.
+Every method of the `Teleleo` client, generated from [`spec/openapi.yaml`](spec/openapi.yaml) (Teleleo API 1.3.0). Types are exported from the package root.
 
-Every method sends the API key in the `auth-key` header. Use an organization API key (`tlk_...`): create it in the Teleleo cabinet, in the team settings of the organization (API keys), with a role. The Capability column names what the role of the key needs for a method; a key without it gets `PermissionDeniedError` with `errorMessage` `ORGANIZATION_CAPABILITY_FORBIDDEN`. Roles and rate limits are described in the README: [Authentication](README.md#authentication), [Rate limits](README.md#rate-limits). The legacy user key (cabinet Settings → API key) has every capability, but it is deprecated and will be removed in API v2.
+Every method except `plans.getCatalog()` needs the API key, sent in the `auth-key` header. Use an organization API key (`tlk_...`): create it in the Teleleo cabinet, in the team settings of the organization (API keys), with a role. The Capability column names what the role of the key needs for a method; a key without it gets `PermissionDeniedError` with `errorMessage` `ORGANIZATION_CAPABILITY_FORBIDDEN`. Roles and rate limits are described in the README: [Authentication](README.md#authentication), [Rate limits](README.md#rate-limits). The legacy user key (cabinet Settings → API key) has every capability, but it is deprecated and will be removed in API v2.
+
+`plans.getCatalog()` needs no key: a client made with `new Teleleo({ apiKey: null })` can call it, and any other method of such a client throws `TeleleoError` without sending the request. A key the client has is sent with it, and it must be valid.
+
+The API works only for modems with an active subscription (a trial counts): a method that names a modem without one throws `BadRequestError` with `errorMessage` `BILLING_ERROR_IDENTIFIER_DONGLE_SUBSCRIPTION_NOT_ACTIVE`, and so does any method when no modem of the organization has one. `dongles.list()`, `dongles.get()` and `plans.getCatalog()` are not gated. See [Subscription](README.md#subscription).
 
 ## `client.dongles`
 
@@ -20,6 +24,8 @@ Modems of the account and their commands: reboot, Wi-Fi, Wi-Fi extender, number,
 | `disableWifiExtender(dongleId)` | `POST /dongle/{dongle_id}/wifi-extender/disable` | `Promise<boolean>` | `device.manage` | Disable Wi-Fi extender |
 | `scanWifiNetworks(dongleId)` | `POST /dongle/{dongle_id}/wifi-extender/networks` | `Promise<boolean>` | `device.manage` | Scan Wi-Fi networks |
 | `updateOfflineNotification(dongleId, params)` | `PUT /dongle/{dongle_id}/setting/offline-notification` | `Promise<boolean>` | `device.manage` | Set offline notification |
+| `updateWifiIsolation(dongleId, params)` | `PUT /dongle/{dongle_id}/setting/wifi-isolation` | `Promise<boolean>` | `device.manage` | Set Wi-Fi isolation |
+| `updateUsbGateway(dongleId, params)` | `PUT /dongle/{dongle_id}/setting/usb-gateway` | `Promise<boolean>` | `device.manage` | Set USB gateway mode |
 | `setNumber(dongleId, params)` | `PUT /dongle/{dongle_id}/number` | `Promise<boolean>` | `device.manage` | Set modem number |
 | `get(dongleId)` | `GET /dongle/{dongle_id}` | `Promise<Dongle>` | `device.view` | Get modem |
 | `update(dongleId, params?)` | `PUT /dongle/{dongle_id}` | `Promise<Dongle>` | `device.manage` | Update modem |
@@ -185,3 +191,11 @@ Downloads, temporary audio uploads and text-to-speech.
 | `downloadTmp(fileId)` | `GET /file/tmp/{file_id}` | `Promise<Uint8Array>` | `automation.manage` | Get temporary file |
 | `uploadTmp(params)` | `POST /file/upload-tmp` | `Promise<TmpFile>` | `automation.manage` | Upload temporary file |
 | `generateSpeech(params)` | `POST /file/generate-speech` | `Promise<TmpFile>` | `automation.manage` | Generate speech |
+
+## `client.plans`
+
+Prices of Teleleo: the subscriptions of the cabinet and the products of the store. Public, without a key.
+
+| Method | HTTP | Returns | Capability | Description |
+|---|---|---|---|---|
+| `getCatalog(params?)` | `GET /plan` | `Promise<PlanCatalog>` | no key needed | List plans and prices |

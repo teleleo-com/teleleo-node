@@ -234,6 +234,10 @@ export interface Dongle {
   public_vpn_password: string | null;
   is_mute_incoming_call: boolean;
   is_trial: boolean;
+  /**
+   * The subscription of the modem is lifetime (a modem bought in the store with one) - it never ends and is never billed. `is_tariff_package_active` is true; `tariff_package_id`, `tariff_package_end` and `trial_end` are null; `is_trial` and `is_tariff_package_enabled` are false.
+   */
+  is_lifetime: boolean;
   /** UTC, `YYYY-MM-DD HH:MM:SS[.ffffff]`. */
   trial_end: string | null;
   /**
@@ -247,11 +251,11 @@ export interface Dongle {
   /** Password of the Wi-Fi extender network; null when the role of the key has no device.manage. */
   wifi_extender_password?: string | null;
   /**
-   * Wi-Fi extender mode of the modem. Returned by the operations served by backend-api (GET /dongle, the nested dongle of mailings); the operations served by backend return the same value as dongle_wifi_extender_mode_id.
+   * Wi-Fi extender mode of the modem. Returned in the dongle nested in a mailing by the operations served by backend-api; GET /dongle/{dongle_id}, PUT /dongle/{dongle_id} and the operations served by backend return the same value as dongle_wifi_extender_mode_id.
    */
   wifi_extender_mode?: number | null;
   /**
-   * Wi-Fi extender mode of the modem as GET /dongle/{dongle_id} and PUT /dongle/{dongle_id} return it (the column name); the operations served by backend-api return it as wifi_extender_mode.
+   * Wi-Fi extender mode of the modem as GET /dongle/{dongle_id} and PUT /dongle/{dongle_id} return it (the column name); the dongle nested in a mailing carries it as wifi_extender_mode when the operation is served by backend-api.
    */
   dongle_wifi_extender_mode_id?: number | null;
   /** FreeSWITCH dialplan of the modem. */
@@ -259,15 +263,15 @@ export interface Dongle {
   /** True while a wifi extender enable/disable command is being processed by the modem. */
   is_wifi_extender_processing?: boolean;
   /**
-   * Per-modem settings the client may see. Returned by GET /dongle only, and only in full mode: absent - not null - in is_short mode and when the modem has no settings.
+   * Per-modem settings the client may see. Returned by GET /dongle/{dongle_id} and PUT /dongle/{dongle_id}; absent - not null - when the modem has no settings, and in the dongle nested in other objects.
    */
   dongle_setting?: DongleDongleSetting;
   /**
-   * Use public_vpn_server.address. Returned by GET /dongle only, in full mode; null when the role of the key has no network.view.
+   * Use public_vpn_server.address. Returned by GET /dongle/{dongle_id} and PUT /dongle/{dongle_id}, absent in the dongle nested in other objects; null when the role of the key has no network.view.
    */
   public_vpn_endpoint?: string | null;
   /**
-   * VPN gateway the client connects to with public_vpn_login and public_vpn_password, the same for every dongle. Returned by GET /dongle only, and only in full mode: absent - not null - in is_short mode and when the role of the key has no network.view.
+   * VPN gateway the client connects to with public_vpn_login and public_vpn_password, the same for every dongle. Returned by GET /dongle/{dongle_id} and PUT /dongle/{dongle_id}: absent - not null - in the dongle nested in other objects and when the role of the key has no network.view.
    */
   public_vpn_server?: DonglePublicVpnServer;
   dongle_online_status?: DongleOnlineStatus;
@@ -304,13 +308,21 @@ export interface DongleBootstrapDongle {
 }
 
 /**
- * Per-modem settings the client may see. Returned by GET /dongle only, and only in full mode: absent - not null - in is_short mode and when the modem has no settings.
+ * Per-modem settings the client may see. Returned by GET /dongle/{dongle_id} and PUT /dongle/{dongle_id}; absent - not null - when the modem has no settings, and in the dongle nested in other objects.
  */
 export interface DongleDongleSetting {
   /**
    * Email the owner when the modem goes offline. Written via PUT /dongle/{dongle_id}/setting/offline-notification.
    */
   is_offline_notification_enabled?: boolean;
+  /**
+   * The modem is the gateway (default route and DNS) of the computer plugged into it over USB. Off by default. Takes effect from modem firmware 5.1.0 (firmware_version); older firmware is always the gateway. Written via PUT /dongle/{dongle_id}/setting/usb-gateway.
+   */
+  is_usb_gateway_enabled?: boolean;
+  /**
+   * The saved Wi-Fi isolation mode of the modem; true means devices on its Wi-Fi do not see each other or the computer on USB. Applied by modem firmware 5.1.0 or newer; older firmware does not isolate, whatever the value. Written via PUT /dongle/{dongle_id}/setting/wifi-isolation.
+   */
+  is_wifi_isolation_enabled?: boolean;
 }
 
 /**
@@ -357,6 +369,10 @@ export interface DongleListItem {
   public_vpn_password?: string | null;
   is_mute_incoming_call?: boolean;
   is_trial: boolean;
+  /**
+   * The subscription of the modem is lifetime - it never ends and is never billed (`tariff_package_end` and `trial_end` are null, `is_tariff_package_active` is true).
+   */
+  is_lifetime: boolean;
   /** UTC, `YYYY-MM-DD HH:MM:SS[.ffffff]`. */
   trial_end?: string | null;
   dialplan_id?: number;
@@ -371,7 +387,7 @@ export interface DongleListItem {
   wifi_extender_password?: string | null;
   dongle_wifi_extender_mode_id?: number | null;
   /**
-   * 1: Offline, 2: Online processing (connecting), 3: Error (see dongle_online_error_code_id), 4: Manual phone determination, 5: Online, 6: Updating, 7: Rebooting (set at once by POST /dongle/{dongle_id}/reboot). Null when not set.
+   * 1: Offline, 2: Online processing (connecting), 3: Error (see dongle_online_error_code_id), 4: Manual phone determination, 5: Online, 6: Updating, 7: Rebooting (set at once by POST /dongle/{dongle_id}/reboot and by PUT /dongle/{dongle_id}/setting/usb-gateway when it sends the mode to the modem). Null when not set.
    */
   dongle_online_status: DongleOnlineStatus | null;
   is_wifi_extender_processing: boolean;
@@ -401,6 +417,11 @@ export interface DongleListItemBootstrapDongle {
 /** Per-modem settings the client may see; absent when the modem has no settings. */
 export interface DongleListItemDongleSetting {
   is_offline_notification_enabled?: boolean;
+  /**
+   * The modem is the gateway (default route and DNS) of the computer plugged into it over USB. Off by default. Takes effect from modem firmware 5.1.0 (firmware_version); older firmware is always the gateway. Written via PUT /dongle/{dongle_id}/setting/usb-gateway.
+   */
+  is_usb_gateway_enabled?: boolean;
+  is_wifi_isolation_enabled?: boolean;
 }
 
 /**
@@ -438,7 +459,7 @@ export interface DongleNetworkInfo {
 }
 
 /**
- * VPN gateway the client connects to with public_vpn_login and public_vpn_password, the same for every dongle. Returned by GET /dongle only, and only in full mode: absent - not null - in is_short mode and when the role of the key has no network.view.
+ * VPN gateway the client connects to with public_vpn_login and public_vpn_password, the same for every dongle. Returned by GET /dongle/{dongle_id} and PUT /dongle/{dongle_id}: absent - not null - in the dongle nested in other objects and when the role of the key has no network.view.
  */
 export interface DonglePublicVpnServer {
   type: 'IKEv2';
@@ -583,6 +604,66 @@ export interface PbxSipUser {
   pbx_sip_connections: Array<PbxSipConnection>;
 }
 
+/** The prices of Teleleo in one currency and what each plan or product includes (see GET /plan). */
+export interface PlanCatalog {
+  /** The currency of every price of the answer. */
+  currency: 'GBP' | 'EUR';
+  /**
+   * The subscriptions of the cabinet, in the order Teleleo shows them; monthly before yearly unless that order says otherwise.
+   */
+  subscriptions: Array<PlanSubscription>;
+  /**
+   * The products of the store, the modem alone first (subscription_months null), then by subscription_months ascending, then by title.
+   */
+  products: Array<PlanProduct>;
+  /**
+   * When the prices of this answer were read; up to 24 hours old when they could not be read since (see GET /plan). UTC, `YYYY-MM-DD HH:MM:SS[.ffffff]`.
+   */
+  updated_at: string;
+}
+
+/** A product of the Teleleo store. */
+export interface PlanProduct {
+  /** The id of the product in the store; the last segment of url. */
+  handle: string;
+  /** The name of the product in the store. */
+  title: string;
+  /**
+   * The lowest price of the product in the currency of the answer, a decimal with two digits after the point.
+   */
+  price: string;
+  /** The months of subscription that come with the modem; null for the modem alone. */
+  subscription_months: number | null;
+  /**
+   * What the product includes, one line each, in the order to show them; empty when the store does not describe it.
+   */
+  features: Array<string>;
+  /** The page of the product in the store. */
+  url: string;
+  /** Whether the store sells the product now. */
+  is_available: boolean;
+}
+
+/** A subscription of the cabinet; a subscription is paid per modem. */
+export interface PlanSubscription {
+  /** The plan. */
+  plan: 'monthly' | 'yearly';
+  /** The name of the plan to show. */
+  name: string;
+  /** The unit of the billing period. */
+  period_type: 'month' | 'year';
+  /** The length of the billing period, in period_type. */
+  period: number;
+  /**
+   * The price of one billing period in the currency of the answer, a decimal with two digits after the point.
+   */
+  price: string;
+  /**
+   * What the plan includes, one line each, in the order to show them; empty when Teleleo has not described the plan.
+   */
+  features: Array<string>;
+}
+
 export interface PublicVpnSession {
   /** Client address inside the VPN. */
   ip: string;
@@ -635,7 +716,9 @@ export interface RedirectionCondition {}
  * Other keys are stored as sent and returned as is.
  */
 export interface RedirectionParams {
-  /** One e-mail address to deliver to (types 1 and 2). */
+  /**
+   * One e-mail address to deliver to (types 1 and 2); an address with a control character, such as a line break, is refused.
+   */
   email?: string;
   /** E-mail addresses to deliver to (types 1 and 2); each must be a valid address. */
   emails?: Array<string>;
@@ -647,7 +730,9 @@ export interface RedirectionParams {
   auto_reply_message?: string;
   /** Optional text stored with the redirection. */
   forwarding_message?: string;
-  /** URL that receives the event (types 4 and 5, required). */
+  /**
+   * URL that receives the event (types 4 and 5, required); an http or https URL of a public host, so an address of a private network, a single-label or internal name and any other scheme are refused.
+   */
   url?: string;
 }
 

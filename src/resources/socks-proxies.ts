@@ -17,7 +17,7 @@ export class SocksProxiesResource extends APIResource {
    *
    * SOCKS5 proxies of the modems of the account. Newest first by default (created_at descending, then the id descending).
    *
-   * Error codes (`errorMessage`): REQUEST_VALIDATION_EXCEPTION.
+   * Error codes (`errorMessage`): REQUEST_VALIDATION_EXCEPTION, BILLING_ERROR_IDENTIFIER_DONGLE_SUBSCRIPTION_NOT_ACTIVE.
    *
    * Capability the role of an organization API key needs: `network.view`.
    */
@@ -54,7 +54,7 @@ export class SocksProxiesResource extends APIResource {
    *
    * @param dongleSocksProxyId - Identifier in the path
    *
-   * Error codes (`errorMessage`): REQUEST_VALIDATION_EXCEPTION, DONGLE_SOCKS_PROXY_NOT_FOUND_EXCEPTION.
+   * Error codes (`errorMessage`): REQUEST_VALIDATION_EXCEPTION, DONGLE_SOCKS_PROXY_NOT_FOUND_EXCEPTION, BILLING_ERROR_IDENTIFIER_DONGLE_SUBSCRIPTION_NOT_ACTIVE.
    *
    * Capability the role of an organization API key needs: `network.view`.
    */
@@ -95,7 +95,7 @@ export class SocksProxiesResource extends APIResource {
    *
    * @param dongleSocksProxyId - Identifier in the path
    *
-   * Error codes (`errorMessage`): REQUEST_VALIDATION_EXCEPTION, DONGLE_SOCKS_PROXY_NOT_FOUND_EXCEPTION.
+   * Error codes (`errorMessage`): REQUEST_VALIDATION_EXCEPTION, DONGLE_SOCKS_PROXY_NOT_FOUND_EXCEPTION, BILLING_ERROR_IDENTIFIER_DONGLE_SUBSCRIPTION_NOT_ACTIVE.
    *
    * Capability the role of an organization API key needs: `network.manage`.
    */

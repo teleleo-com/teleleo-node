@@ -38,8 +38,11 @@ export interface ClientOptions {
    * The organization API key (`tlk_...`), created in the Teleleo cabinet in the team settings of the
    * organization (API keys); sent in the `auth-key` header. The legacy user key (Settings - API key) still
    * works but is deprecated and will be removed in API v2. Defaults to `process.env.TELELEO_API_KEY`.
+   *
+   * `null` makes a client without a key, even when `TELELEO_API_KEY` is set: it can call only the methods that
+   * need no key (`plans.getCatalog()`); any other method throws `TeleleoError` without sending the request.
    */
-  apiKey?: string | undefined;
+  apiKey?: string | null | undefined;
   /** Defaults to `process.env.TELELEO_BASE_URL`, then to `https://app.teleleo.com/react_api`. */
   baseURL?: string | undefined;
   /** Milliseconds before a request is aborted; 60 000 by default. */
@@ -75,6 +78,8 @@ interface SendArgs {
   body?: Record<string, unknown> | undefined;
   options?: RequestOptions | undefined;
   accept?: string;
+  /** The operation needs no API key: a client without one may call it; a key the client has is still sent. */
+  keyOptional?: boolean | undefined;
 }
 
 interface Answer {
@@ -105,8 +110,13 @@ function cleanQuery(query: Record<string, unknown> | undefined): Record<string, 
   return out;
 }
 
+function hasHeader(headers: Record<string, string>, name: string): boolean {
+  return Object.keys(headers).some((key) => key.toLowerCase() === name);
+}
+
 export class BaseClient {
-  readonly apiKey: string;
+  /** The API key the client sends; `null` for a client made with `apiKey: null`. */
+  readonly apiKey: string | null;
   readonly baseURL: string;
   readonly timeout: number;
   readonly maxRetries: number;
@@ -114,11 +124,12 @@ export class BaseClient {
   readonly #fetch: typeof fetch;
 
   constructor(options: ClientOptions = {}) {
-    const apiKey = options.apiKey ?? readEnv('TELELEO_API_KEY');
-    if (!apiKey) {
+    const apiKey = options.apiKey === null ? null : (options.apiKey ?? readEnv('TELELEO_API_KEY'));
+    if (apiKey !== null && !apiKey) {
       throw new TeleleoError(
         'The API key is not set: pass apiKey to the client or set the TELELEO_API_KEY environment variable. ' +
-          'Create an organization API key in the Teleleo cabinet, in the team settings of the organization.',
+          'Create an organization API key in the Teleleo cabinet, in the team settings of the organization. ' +
+          'For the methods that need no key (plans.getCatalog), pass apiKey: null.',
       );
     }
     const fetchImpl = options.fetch ?? globalThis.fetch;
@@ -136,7 +147,7 @@ export class BaseClient {
     return {
       Accept: 'application/json',
       'User-Agent': `teleleo-node/${VERSION}`,
-      'auth-key': this.apiKey,
+      ...(this.apiKey === null ? {} : { 'auth-key': this.apiKey }),
       ...this._options.defaultHeaders,
     };
   }
@@ -156,7 +167,11 @@ export class BaseClient {
     return delay * (1 - 0.25 * Math.random());
   }
 
-  async #send(method: string, path: string, { query, body, options, accept }: SendArgs): Promise<Answer> {
+  async #send(
+    method: string,
+    path: string,
+    { query, body, options, accept, keyOptional }: SendArgs,
+  ): Promise<Answer> {
     const qs = buildQuery(query, options?.query);
     const url = `${this.baseURL}${path}${qs ? `?${qs}` : ''}`;
     const payload =
@@ -165,6 +180,12 @@ export class BaseClient {
     if (accept) headers['Accept'] = accept;
     if (payload !== undefined) headers['Content-Type'] = 'application/json';
     Object.assign(headers, options?.headers);
+    if (!keyOptional && !hasHeader(headers, 'auth-key')) {
+      throw new TeleleoError(
+        `${method} ${path} needs an API key, and this client has none (apiKey: null). ` +
+          'Create the client with an organization API key, or pass the key with withOptions({ apiKey }).',
+      );
+    }
     const maxRetries = options?.maxRetries ?? this.maxRetries;
     const timeout = options?.timeout ?? this.timeout;
     const userSignal = options?.signal;
@@ -219,6 +240,7 @@ export class BaseClient {
       query?: Record<string, unknown>;
       body?: Record<string, unknown>;
       options?: RequestOptions | undefined;
+      keyOptional?: boolean;
     } = {},
   ): Promise<unknown> {
     const answer = await this.#send(method, path, args);
@@ -244,7 +266,7 @@ export class BaseClient {
   async requestBytes(
     method: string,
     path: string,
-    args: { options?: RequestOptions | undefined } = {},
+    args: { options?: RequestOptions | undefined; keyOptional?: boolean } = {},
   ): Promise<Uint8Array> {
     const answer = await this.#send(method, path, { ...args, accept: '*/*' });
     return answer.bytes;
@@ -253,10 +275,19 @@ export class BaseClient {
   /** @internal Request one page of a list. */
   getPage<T>(
     path: string,
-    args: { query: Record<string, unknown>; itemKey: string; options?: RequestOptions | undefined },
+    args: {
+      query: Record<string, unknown>;
+      itemKey: string;
+      options?: RequestOptions | undefined;
+      keyOptional?: boolean;
+    },
   ): PagePromise<T> {
     const load = async (query: Record<string, unknown>): Promise<Page<T>> => {
-      const data = await this.request('GET', path, { query, options: args.options });
+      const data = await this.request('GET', path, {
+        query,
+        options: args.options,
+        keyOptional: args.keyOptional,
+      });
       let items: unknown = [];
       let total: unknown = null;
       if (Array.isArray(data)) {

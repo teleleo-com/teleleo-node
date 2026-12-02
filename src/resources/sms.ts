@@ -90,7 +90,7 @@ export class SmsResource extends APIResource {
    *
    * Conversation view: the last SMS per phone number of the modem, newest first.
    *
-   * Error codes (`errorMessage`): REQUEST_VALIDATION_EXCEPTION.
+   * Error codes (`errorMessage`): REQUEST_VALIDATION_EXCEPTION, BILLING_ERROR_IDENTIFIER_DONGLE_SUBSCRIPTION_NOT_ACTIVE.
    *
    * Capability the role of an organization API key needs: `sms.view`.
    */
@@ -107,7 +107,7 @@ export class SmsResource extends APIResource {
    *
    * SMS of all modems of the account, incoming and outgoing. Newest first by default (created_at descending, then the id descending).
    *
-   * Error codes (`errorMessage`): REQUEST_VALIDATION_EXCEPTION, PARSING_DATE_TIME_EXCEPTION, SMS_ERROR_IDENTIFIER_INVALID_SMS_TYPE.
+   * Error codes (`errorMessage`): REQUEST_VALIDATION_EXCEPTION, PARSING_DATE_TIME_EXCEPTION, SMS_ERROR_IDENTIFIER_INVALID_SMS_TYPE, BILLING_ERROR_IDENTIFIER_DONGLE_SUBSCRIPTION_NOT_ACTIVE.
    *
    * Capability the role of an organization API key needs: `sms.view`.
    */
@@ -137,7 +137,7 @@ export class SmsResource extends APIResource {
    *
    * @param dongleId - Identifier in the path
    *
-   * Error codes (`errorMessage`): REQUEST_VALIDATION_EXCEPTION, PARSING_DATE_TIME_EXCEPTION, SMS_ERROR_IDENTIFIER_INVALID_SMS_TYPE.
+   * Error codes (`errorMessage`): REQUEST_VALIDATION_EXCEPTION, PARSING_DATE_TIME_EXCEPTION, SMS_ERROR_IDENTIFIER_INVALID_SMS_TYPE, BILLING_ERROR_IDENTIFIER_DONGLE_SUBSCRIPTION_NOT_ACTIVE.
    *
    * Capability the role of an organization API key needs: `sms.view`.
    */
@@ -170,7 +170,7 @@ export class SmsResource extends APIResource {
    * @param dongleId - Identifier in the path
    * @param smsId - Identifier in the path
    *
-   * Error codes (`errorMessage`): SMS_ERROR_ERROR_SMS_NOT_FOUND.
+   * Error codes (`errorMessage`): SMS_ERROR_ERROR_SMS_NOT_FOUND, BILLING_ERROR_IDENTIFIER_DONGLE_SUBSCRIPTION_NOT_ACTIVE.
    *
    * Capability the role of an organization API key needs: `sms.view`.
    */
@@ -188,7 +188,7 @@ export class SmsResource extends APIResource {
    * @param dongleId - Identifier in the path
    * @param smsId - Identifier in the path
    *
-   * Error codes (`errorMessage`): SMS_ERROR_ERROR_SMS_NOT_FOUND, DONGLE_ERROR_DONGLE_NOT_FOUND, CONTACT_ERROR_IDENTIFIER_CONTACT_NOT_FOUND, SMS_ERROR_IDENTIFIER_INVALID_SMS_TYPE, SMS_ERROR_IDENTIFIER_LONG_MESSAGE, SMS_ERROR_IDENTIFIER_EMPTY_MESSAGE, SMS_ERROR_IDENTIFIER_INVALID_SCHEDULED_AT, PARSING_DATE_TIME_EXCEPTION.
+   * Error codes (`errorMessage`): SMS_ERROR_ERROR_SMS_NOT_FOUND, DONGLE_ERROR_DONGLE_NOT_FOUND, CONTACT_ERROR_IDENTIFIER_CONTACT_NOT_FOUND, SMS_ERROR_IDENTIFIER_INVALID_SMS_TYPE, SMS_ERROR_IDENTIFIER_LONG_MESSAGE, SMS_ERROR_IDENTIFIER_EMPTY_MESSAGE, SMS_ERROR_IDENTIFIER_INVALID_SCHEDULED_AT, PARSING_DATE_TIME_EXCEPTION, BILLING_ERROR_IDENTIFIER_DONGLE_SUBSCRIPTION_NOT_ACTIVE.
    *
    * Capability the role of an organization API key needs: `sms.send`.
    */
@@ -220,7 +220,7 @@ export class SmsResource extends APIResource {
    * @param dongleId - Identifier in the path
    * @param smsId - Identifier in the path
    *
-   * Error codes (`errorMessage`): SMS_ERROR_ERROR_SMS_NOT_FOUND.
+   * Error codes (`errorMessage`): SMS_ERROR_ERROR_SMS_NOT_FOUND, BILLING_ERROR_IDENTIFIER_DONGLE_SUBSCRIPTION_NOT_ACTIVE.
    *
    * Capability the role of an organization API key needs: `sms.send`.
    */

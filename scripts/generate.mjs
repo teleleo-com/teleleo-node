@@ -32,6 +32,7 @@ const RESOURCES = {
   socksProxies: ['SocksProxies', 'DongleSocksProxy', 'socks-proxies'],
   sipUsers: ['SipUsers', 'Sip', 'sip-users'],
   files: ['Files', 'File', 'files'],
+  plans: ['Plans', 'Plan', 'plans'],
 };
 
 // operationId -> [client property, method name]. Every operation of the spec must be listed.
@@ -47,6 +48,8 @@ const OPERATIONS = {
   disableDongleWifiExtender: ['dongles', 'disableWifiExtender'],
   scanDongleWifiNetworks: ['dongles', 'scanWifiNetworks'],
   updateDongleOfflineNotification: ['dongles', 'updateOfflineNotification'],
+  updateDongleWifiIsolation: ['dongles', 'updateWifiIsolation'],
+  updateDongleUsbGateway: ['dongles', 'updateUsbGateway'],
   setDongleNumber: ['dongles', 'setNumber'],
   getDongleNetworkInfo: ['dongles', 'getNetworkInfo'],
   getDongleSimIdentifiers: ['dongles', 'getSimIdentifiers'],
@@ -120,6 +123,7 @@ const OPERATIONS = {
   getTmpFile: ['files', 'downloadTmp'],
   uploadTmpFile: ['files', 'uploadTmp'],
   generateSpeech: ['files', 'generateSpeech'],
+  getPlanList: ['plans', 'getCatalog'],
 };
 
 const WRAPPER_MODEL_NAMES = { ContactImportResponse: 'ContactImportResult' };
@@ -453,6 +457,8 @@ for (const [path, pathItem] of Object.entries(spec.paths)) {
       errorCodes: op['x-error-codes'] ?? [],
       capabilities: [op['x-required-capability'] ?? []].flat(),
       minFirmware: op['x-min-firmware'] == null ? null : String(op['x-min-firmware']),
+      // `security: []`: the operation needs no API key.
+      keyless: Array.isArray(op.security) && op.security.length === 0,
       ...response,
     });
   }
@@ -576,6 +582,11 @@ function methodDoc(op) {
     lines.push('', `Capability the role of an organization API key needs: ${names}.`);
   }
   if (op.minFirmware) lines.push('', `Needs modem firmware ${op.minFirmware} or later.`);
+  if (op.keyless)
+    lines.push(
+      '',
+      'Needs no API key: a client made with `apiKey: null` can call it. A key the client has is sent, and it must be valid.',
+    );
   // keep @param tags together after the description
   const text = lines.join('\n').replace(/\n(@param)/, '\n\n$1');
   return jsdoc(text, '  ');
@@ -603,16 +614,20 @@ function methodLines(op) {
   );
   const bodyExpr = op.hasBody ? `{ ${bodyEntries.join(', ')} }` : null;
 
+  const keyOptional = op.keyless ? 'keyOptional: true, ' : '';
   if (op.kind === 'page') {
     out.push(
-      `    return this._client.getPage<${op.item}>(${pathExpr(op)}, { query: ${queryExpr ?? '{}'}, itemKey: '${op.itemKey}', options });`,
+      `    return this._client.getPage<${op.item}>(${pathExpr(op)}, { query: ${queryExpr ?? '{}'}, itemKey: '${op.itemKey}', ${keyOptional}options });`,
     );
   } else if (op.kind === 'bytes') {
-    out.push(`    return this._client.requestBytes('${op.httpMethod}', ${pathExpr(op)}, { options });`);
+    out.push(
+      `    return this._client.requestBytes('${op.httpMethod}', ${pathExpr(op)}, { ${keyOptional}options });`,
+    );
   } else {
     const parts = [];
     if (queryExpr) parts.push(`query: ${queryExpr}`);
     if (bodyExpr) parts.push(`body: ${bodyExpr}`);
+    if (op.keyless) parts.push('keyOptional: true');
     parts.push('options');
     const call = `this._client.request('${op.httpMethod}', ${pathExpr(op)}, { ${parts.join(', ')} })`;
     const then = {
@@ -692,13 +707,25 @@ function emitResourcesIndex() {
 // ------------------------------------------------------------------------------------------------ emit: api.md
 
 function emitApiMd() {
+  const keyless = OPS.filter((o) => o.keyless).map((o) => `\`${o.resource}.${o.method}()\``);
+  const except = keyless.length ? ` except ${keyless.join(', ')}` : '';
   const out = [
     '# API reference',
     '',
     `Every method of the \`Teleleo\` client, generated from [\`spec/openapi.yaml\`](spec/openapi.yaml) (Teleleo API ${spec.info.version}). Types are exported from the package root.`,
     '',
-    'Every method sends the API key in the `auth-key` header. Use an organization API key (`tlk_...`): create it in the Teleleo cabinet, in the team settings of the organization (API keys), with a role. The Capability column names what the role of the key needs for a method; a key without it gets `PermissionDeniedError` with `errorMessage` `ORGANIZATION_CAPABILITY_FORBIDDEN`. Roles and rate limits are described in the README: [Authentication](README.md#authentication), [Rate limits](README.md#rate-limits). The legacy user key (cabinet Settings → API key) has every capability, but it is deprecated and will be removed in API v2.',
+    `Every method${except} needs the API key, sent in the \`auth-key\` header. ` +
+      'Use an organization API key (`tlk_...`): create it in the Teleleo cabinet, in the team settings of the organization (API keys), with a role. The Capability column names what the role of the key needs for a method; a key without it gets `PermissionDeniedError` with `errorMessage` `ORGANIZATION_CAPABILITY_FORBIDDEN`. Roles and rate limits are described in the README: [Authentication](README.md#authentication), [Rate limits](README.md#rate-limits). The legacy user key (cabinet Settings → API key) has every capability, but it is deprecated and will be removed in API v2.',
   ];
+  if (keyless.length)
+    out.push(
+      '',
+      `${keyless.join(', ')} needs no key: a client made with \`new Teleleo({ apiKey: null })\` can call it, and any other method of such a client throws \`TeleleoError\` without sending the request. A key the client has is sent with it, and it must be valid.`,
+    );
+  out.push(
+    '',
+    'The API works only for modems with an active subscription (a trial counts): a method that names a modem without one throws `BadRequestError` with `errorMessage` `BILLING_ERROR_IDENTIFIER_DONGLE_SUBSCRIPTION_NOT_ACTIVE`, and so does any method when no modem of the organization has one. `dongles.list()`, `dongles.get()` and `plans.getCatalog()` are not gated. See [Subscription](README.md#subscription).',
+  );
   for (const [prop, [, tag]] of Object.entries(RESOURCES)) {
     out.push(
       '',
@@ -713,7 +740,7 @@ function emitApiMd() {
       const args = op.pathArgs.map((a) => a.name);
       if (op.paramsType) args.push(op.fields.some((f) => f.required) ? 'params' : 'params?');
       const ret = op.kind === 'page' ? op.type : `Promise<${op.type}>`;
-      const caps = op.capabilities.map((c) => `\`${c}\``).join(', ');
+      const caps = op.keyless ? 'no key needed' : op.capabilities.map((c) => `\`${c}\``).join(', ');
       out.push(
         `| \`${op.method}(${args.join(', ')})\` | \`${op.httpMethod} ${op.path}\` | \`${ret}\` | ${caps} | ${op.summary} |`,
       );
@@ -772,14 +799,16 @@ function emitTests() {
       response,
       kind: op.kind,
       bodyKeys,
+      keyless: op.keyless,
     };
   });
   return `${HEADER}// One request per operation of the spec: method, path, auth header, required body fields and the result shape.
+// A client without a key (apiKey: null) calls the operations that need none and refuses the others unsent.
 
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
-import Teleleo, { Page } from '../dist/index.js';
+import Teleleo, { Page, TeleleoError } from '../dist/index.js';
 
 const BASE_URL = 'https://api.example.test/react_api';
 
@@ -828,6 +857,17 @@ for (const c of CASES) {
         break;
       default:
         assert.deepEqual(result, { ok: 1 });
+    }
+
+    const keylessCalls = [];
+    const keyless = new Teleleo({ apiKey: null, baseURL: BASE_URL, maxRetries: 0, fetch: fakeFetch(c.response, keylessCalls) });
+    if (c.keyless) {
+      await keyless[c.resource][c.method](...c.args);
+      assert.equal(keylessCalls.length, 1);
+      assert.equal('auth-key' in keylessCalls[0].init.headers, false);
+    } else {
+      await assert.rejects(async () => keyless[c.resource][c.method](...c.args), TeleleoError);
+      assert.equal(keylessCalls.length, 0);
     }
   });
 }
