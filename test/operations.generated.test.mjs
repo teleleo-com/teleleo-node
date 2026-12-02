@@ -1481,6 +1481,21 @@ const CASES = [
     bodyKeys: [],
     keyless: true,
   },
+  {
+    resource: 'pricing',
+    method: 'get',
+    args: [],
+    http: 'GET',
+    path: '/pricing',
+    response: {
+      data: {
+        ok: 1,
+      },
+    },
+    kind: 'model',
+    bodyKeys: [],
+    keyless: true,
+  },
 ];
 
 function fakeFetch(response, calls) {
@@ -1555,5 +1570,5 @@ for (const c of CASES) {
 }
 
 test('every operation is covered', () => {
-  assert.equal(CASES.length, 87);
+  assert.equal(CASES.length, 88);
 });

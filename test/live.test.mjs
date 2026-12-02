@@ -50,12 +50,24 @@ describe('live API (read-only)', { skip: !enabled && 'set TELELEO_LIVE_TESTS=1 a
     assert.ok(second.items.every((s) => !ids.has(s.sms_id)));
   });
 
+  test('pricing without a key', async () => {
+    const pricing = await client.withOptions({ apiKey: null }).pricing.get({ lang: 'es' });
+    assert.ok(pricing.subscriptions.every((s) => ['monthly', 'yearly'].includes(s.id)));
+    assert.ok(pricing.products.length > 0 && Array.isArray(pricing.features));
+    for (const item of [...pricing.subscriptions, ...pricing.products]) {
+      assert.ok(item.name);
+      for (const price of Object.values(item.prices)) assert.match(price, /^\d+\.\d{2}$/);
+    }
+  });
+
   test('plans without a key', async () => {
     const catalog = await client.withOptions({ apiKey: null }).plans.getCatalog();
-    assert.equal(catalog.currency, 'GBP');
+    assert.equal(catalog.trial.period_type, 'day');
     assert.ok(Array.isArray(catalog.subscriptions) && Array.isArray(catalog.products));
-    for (const item of [...catalog.subscriptions, ...catalog.products])
-      assert.match(item.price, /^\d+\.\d{2}$/);
+    for (const item of [...catalog.subscriptions, ...catalog.products]) {
+      if (item.price !== null) assert.match(item.price, /^\d+\.\d{2}$/);
+      for (const price of item.prices) assert.ok(['GBP', 'EUR'].includes(price.currency) && price.value >= 0);
+    }
   });
 
   test('errors', async () => {

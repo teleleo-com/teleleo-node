@@ -40,7 +40,8 @@ export interface ClientOptions {
    * works but is deprecated and will be removed in API v2. Defaults to `process.env.TELELEO_API_KEY`.
    *
    * `null` makes a client without a key, even when `TELELEO_API_KEY` is set: it can call only the methods that
-   * need no key (`plans.getCatalog()`); any other method throws `TeleleoError` without sending the request.
+   * need no key (`pricing.get()` and `plans.getCatalog()`); any other method throws `TeleleoError` without
+   * sending the request.
    */
   apiKey?: string | null | undefined;
   /** Defaults to `process.env.TELELEO_BASE_URL`, then to `https://app.teleleo.com/react_api`. */
@@ -129,7 +130,7 @@ export class BaseClient {
       throw new TeleleoError(
         'The API key is not set: pass apiKey to the client or set the TELELEO_API_KEY environment variable. ' +
           'Create an organization API key in the Teleleo cabinet, in the team settings of the organization. ' +
-          'For the methods that need no key (plans.getCatalog), pass apiKey: null.',
+          'For the methods that need no key (pricing.get, plans.getCatalog), pass apiKey: null.',
       );
     }
     const fetchImpl = options.fetch ?? globalThis.fetch;

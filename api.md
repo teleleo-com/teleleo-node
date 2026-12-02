@@ -1,12 +1,12 @@
 # API reference
 
-Every method of the `Teleleo` client, generated from [`spec/openapi.yaml`](spec/openapi.yaml) (Teleleo API 1.3.0). Types are exported from the package root.
+Every method of the `Teleleo` client, generated from [`spec/openapi.yaml`](spec/openapi.yaml) (Teleleo API 1.5.0). Types are exported from the package root.
 
-Every method except `plans.getCatalog()` needs the API key, sent in the `auth-key` header. Use an organization API key (`tlk_...`): create it in the Teleleo cabinet, in the team settings of the organization (API keys), with a role. The Capability column names what the role of the key needs for a method; a key without it gets `PermissionDeniedError` with `errorMessage` `ORGANIZATION_CAPABILITY_FORBIDDEN`. Roles and rate limits are described in the README: [Authentication](README.md#authentication), [Rate limits](README.md#rate-limits). The legacy user key (cabinet Settings → API key) has every capability, but it is deprecated and will be removed in API v2.
+Every method except `plans.getCatalog()` and `pricing.get()` needs the API key, sent in the `auth-key` header. Use an organization API key (`tlk_...`): create it in the Teleleo cabinet, in the team settings of the organization (API keys), with a role. The Capability column names what the role of the key needs for a method; a key without it gets `PermissionDeniedError` with `errorMessage` `ORGANIZATION_CAPABILITY_FORBIDDEN`. Roles and rate limits are described in the README: [Authentication](README.md#authentication), [Rate limits](README.md#rate-limits). The legacy user key (cabinet Settings → API key) has every capability, but it is deprecated and will be removed in API v2.
 
-`plans.getCatalog()` needs no key: a client made with `new Teleleo({ apiKey: null })` can call it, and any other method of such a client throws `TeleleoError` without sending the request. A key the client has is sent with it, and it must be valid.
+`plans.getCatalog()` and `pricing.get()` need no key: a client made with `new Teleleo({ apiKey: null })` can call them, and any other method of such a client throws `TeleleoError` without sending the request. A key the client has is sent with them, and it must be valid.
 
-The API works only for modems with an active subscription (a trial counts): a method that names a modem without one throws `BadRequestError` with `errorMessage` `BILLING_ERROR_IDENTIFIER_DONGLE_SUBSCRIPTION_NOT_ACTIVE`, and so does any method when no modem of the organization has one. `dongles.list()`, `dongles.get()` and `plans.getCatalog()` are not gated. See [Subscription](README.md#subscription).
+The API works only for modems with an active subscription (a trial counts): a method that names a modem without one throws `BadRequestError` with `errorMessage` `BILLING_ERROR_IDENTIFIER_DONGLE_SUBSCRIPTION_NOT_ACTIVE`, and so does any method when no modem of the organization has one. `dongles.list()`, `dongles.get()` and the methods that need no key are not gated. See [Subscription](README.md#subscription).
 
 ## `client.dongles`
 
@@ -105,7 +105,7 @@ Bulk SMS and call campaigns.
 | Method | HTTP | Returns | Capability | Description |
 |---|---|---|---|---|
 | `list(params?)` | `GET /mailing` | `PagePromise<Mailing>` | `automation.view` | List mailings |
-| `create(params)` | `POST /mailing` | `Promise<Mailing>` | `automation.manage` | Create mailing |
+| `create(params)` | `POST /mailing` | `Promise<Mailing>` | `automation.manage` | **Deprecated.** Create mailing. Use `mailings.createSms()` or `mailings.createCall()`. |
 | `createSms(params)` | `POST /mailing/sms` | `Promise<Mailing>` | `automation.manage` | Create SMS mailing |
 | `createCall(params)` | `POST /mailing/call` | `Promise<Mailing>` | `automation.manage` | Create call mailing |
 | `get(mailingId)` | `GET /mailing/{mailing_id}` | `Promise<Mailing>` | `automation.view` | Get mailing |
@@ -192,10 +192,18 @@ Downloads, temporary audio uploads and text-to-speech.
 | `uploadTmp(params)` | `POST /file/upload-tmp` | `Promise<TmpFile>` | `automation.manage` | Upload temporary file |
 | `generateSpeech(params)` | `POST /file/generate-speech` | `Promise<TmpFile>` | `automation.manage` | Generate speech |
 
-## `client.plans`
+## `client.pricing`
 
-Prices of Teleleo: the subscriptions of the cabinet and the products of the store. Public, without a key.
+Prices and texts of a Teleleo site: the subscriptions, the products and the features, in the language of the site. Public, without a key.
 
 | Method | HTTP | Returns | Capability | Description |
 |---|---|---|---|---|
-| `getCatalog(params?)` | `GET /plan` | `Promise<PlanCatalog>` | no key needed | List plans and prices |
+| `get(params?)` | `GET /pricing` | `Promise<Pricing>` | no key needed | Prices and texts of a Teleleo site |
+
+## `client.plans`
+
+Prices of Teleleo: the subscriptions of the cabinet and the products of the store. Public, without a key. Deprecated: use Pricing.
+
+| Method | HTTP | Returns | Capability | Description |
+|---|---|---|---|---|
+| `getCatalog(params?)` | `GET /plan` | `Promise<PlanCatalog>` | no key needed | **Deprecated.** List plans and prices. Use `pricing.get()`. `GET /plan` is removed in Teleleo API v2, not before 2027-03-10. |

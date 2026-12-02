@@ -116,9 +116,9 @@ export class RateLimitError extends APIStatusError {}
 /**
  * 5xx: a failure on the Teleleo side. Retry later and quote `requestId` if it persists.
  *
- * `plans.getCatalog()` answers 503 `PLAN_CATALOG_UNAVAILABLE` with a `Retry-After` header when the prices
- * cannot be read; the client waits that long and repeats the request within `maxRetries` before it throws
- * this error.
+ * `pricing.get()` answers 503 `PRICING_UNAVAILABLE` and `plans.getCatalog()` 503 `PLAN_CATALOG_UNAVAILABLE`,
+ * with a `Retry-After` header, when the prices cannot be read; the client waits that long and repeats the
+ * request within `maxRetries` before it throws this error.
  */
 export class InternalServerError extends APIStatusError {}
 

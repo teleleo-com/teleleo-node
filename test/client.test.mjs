@@ -111,18 +111,18 @@ describe('configuration', () => {
 });
 
 describe('client without a key', () => {
-  const catalog = { currency: 'GBP', subscriptions: [], products: [], updated_at: '2026-12-01 10:00:00' };
+  const pricing = { subscriptions: [], products: [], features: [] };
 
-  test('plans.getCatalog sends no auth-key, even when TELELEO_API_KEY is set', async () => {
+  test('pricing.get sends no auth-key, even when TELELEO_API_KEY is set', async () => {
     process.env.TELELEO_API_KEY = 'env-key';
-    const { fetch, calls } = mockFetch(json(200, { data: catalog }));
+    const { fetch, calls } = mockFetch(json(200, { data: pricing }));
     const c = new Teleleo({ apiKey: null, baseURL: BASE_URL, fetch });
     assert.equal(c.apiKey, null);
-    assert.deepEqual(await c.plans.getCatalog({ currency: 'EUR' }), catalog);
+    assert.deepEqual(await c.pricing.get({ lang: 'fr' }), pricing);
     assert.equal(calls.length, 1);
     assert.equal(calls[0].init.method, 'GET');
-    assert.equal(calls[0].url.pathname, '/react_api/plan');
-    assert.equal(calls[0].url.searchParams.get('currency'), 'EUR');
+    assert.equal(calls[0].url.pathname, '/react_api/pricing');
+    assert.equal(calls[0].url.searchParams.get('lang'), 'fr');
     assert.equal('auth-key' in calls[0].init.headers, false);
   });
 
@@ -141,18 +141,21 @@ describe('client without a key', () => {
     assert.equal(calls.length, 0);
   });
 
-  test('a client with a key sends it with plans.getCatalog too', async () => {
-    const { fetch, calls } = mockFetch(json(200, { data: catalog }));
+  test('a client with a key sends it with pricing.get and plans.getCatalog too', async () => {
+    const { fetch, calls } = mockFetch(json(200, { data: pricing }));
+    await client(fetch).pricing.get();
     await client(fetch).plans.getCatalog();
-    assert.equal(calls[0].init.headers['auth-key'], 'test-key');
-    assert.equal(calls[0].url.searchParams.has('currency'), false);
+    for (const call of calls) assert.equal(call.init.headers['auth-key'], 'test-key');
+    assert.equal(calls[0].url.searchParams.has('site'), false);
+    assert.equal(calls[0].url.searchParams.has('lang'), false);
+    assert.equal(calls[1].url.searchParams.has('currency'), false);
   });
 
   test('withOptions drops or adds the key', async () => {
-    const { fetch, calls } = mockFetch(json(200, { data: catalog }));
+    const { fetch, calls } = mockFetch(json(200, { data: pricing }));
     const keyless = client(fetch).withOptions({ apiKey: null });
     assert.equal(keyless.apiKey, null);
-    await keyless.plans.getCatalog();
+    await keyless.pricing.get();
     assert.equal('auth-key' in calls[0].init.headers, false);
     await assert.rejects(keyless.dongles.get(1), TeleleoError);
 
@@ -163,13 +166,13 @@ describe('client without a key', () => {
 
   test('withOptions with apiKey undefined does not read TELELEO_API_KEY again', async () => {
     process.env.TELELEO_API_KEY = 'env-key';
-    const { fetch, calls } = mockFetch(json(200, { data: catalog }));
+    const { fetch, calls } = mockFetch(json(200, { data: pricing }));
     const copy = new Teleleo({ apiKey: null, baseURL: BASE_URL, fetch }).withOptions({
       apiKey: undefined,
       timeout: 5000,
     });
     assert.equal(copy.apiKey, null);
-    await copy.plans.getCatalog();
+    await copy.pricing.get();
     assert.equal('auth-key' in calls[0].init.headers, false);
     await assert.rejects(copy.dongles.get(1), TeleleoError);
     assert.equal(calls.length, 1);
@@ -178,15 +181,128 @@ describe('client without a key', () => {
     for (const options of [{}, { apiKey: undefined }]) {
       const keyedCopy = keyed.withOptions(options);
       assert.equal(keyedCopy.apiKey, 'test-key');
-      await keyedCopy.plans.getCatalog();
+      await keyedCopy.pricing.get();
       assert.equal(calls.at(-1).init.headers['auth-key'], 'test-key');
     }
   });
 });
 
-describe('plans', () => {
+const keylessClient = (fetch, options = {}) =>
+  new Teleleo({ apiKey: null, baseURL: BASE_URL, fetch, maxRetries: 2, ...options });
+
+/** Records the delays of the retries and skips them; a request timeout of `keep` ms stays a real timer. */
+function recordWaits(keep) {
+  const waits = [];
+  const instant = globalThis.setTimeout;
+  globalThis.setTimeout = (fn, ms, ...rest) => {
+    if (ms === keep) return instant(fn, ms, ...rest);
+    waits.push(ms);
+    return instant(fn, 0, ...rest);
+  };
+  return waits;
+}
+
+describe('pricing', () => {
+  const pricing = {
+    subscriptions: [
+      {
+        id: 'monthly',
+        name: 'Mensuel',
+        period_type: 'month',
+        period: 1,
+        prices: { GBP: '10.00', EUR: '12.00' },
+      },
+    ],
+    products: [
+      {
+        id: 'teleleo-modem-6-months',
+        name: 'Modem Teleleo + 6 mois',
+        prices: { GBP: '75.00' },
+        trial: { period_type: 'day', period: 30 },
+        prepaid: { period_type: 'month', period: 6 },
+        url: 'https://teleleo.com/products/teleleo-modem-6-months',
+        is_available: true,
+      },
+      {
+        id: 'teleleo-modem-lifetime',
+        name: 'Modem Teleleo à vie',
+        prices: { GBP: '199.00', EUR: '229.00' },
+        trial: null,
+        prepaid: { period_type: 'lifetime', period: null },
+        url: 'https://teleleo.com/products/teleleo-modem-lifetime',
+        is_available: false,
+      },
+    ],
+    features: [{ id: 'own_number', text: 'Appels et SMS sur le numéro de votre SIM' }],
+  };
+
+  test('the answer comes back as sent, prices stay strings by currency', async () => {
+    const { fetch, calls } = mockFetch(json(200, { data: pricing }));
+    const result = await keylessClient(fetch).pricing.get({ site: 'corp', lang: 'fr' });
+    assert.deepEqual(result, pricing);
+    assert.deepEqual(Object.fromEntries(calls[0].url.searchParams), { site: 'corp', lang: 'fr' });
+    assert.equal(result.subscriptions[0].prices.GBP, '10.00');
+    assert.equal(result.products[0].prices.EUR, undefined); // a currency without a price is left out
+    assert.equal(result.products[1].trial, null);
+    assert.equal(result.products[1].prepaid.period, null);
+  });
+
+  for (const [params, code] of [
+    [{ site: 'shop' }, 'PRICING_SITE_NOT_SUPPORTED'],
+    [{ lang: 'zh-cn' }, 'PRICING_LANGUAGE_NOT_SUPPORTED'],
+  ]) {
+    test(`${code} is a BadRequestError and is not retried`, async () => {
+      const { fetch, calls } = mockFetch(
+        json(400, { is_successful: false, code: 400, error_message: code, request_id: 'r-3' }),
+      );
+      await assert.rejects(keylessClient(fetch).pricing.get(params), (e) => {
+        assert.ok(e instanceof BadRequestError, e.constructor.name);
+        assert.equal(e.status, 400);
+        assert.equal(e.errorMessage, code);
+        return true;
+      });
+      assert.equal(calls.length, 1);
+      assert.deepEqual(Object.fromEntries(calls[0].url.searchParams), params);
+    });
+  }
+
+  test('503 waits for the seconds of Retry-After and repeats', async () => {
+    const waits = recordWaits(20_000);
+    const { fetch, calls } = mockFetch(
+      json(503, { error_message: 'PRICING_UNAVAILABLE' }, { 'retry-after': '42' }),
+      json(200, { data: pricing }),
+    );
+    const result = await keylessClient(fetch, { timeout: 20_000 }).pricing.get();
+    assert.deepEqual(result, pricing);
+    assert.equal(calls.length, 2);
+    assert.deepEqual(waits, [42_000]);
+  });
+
+  test('503 gives up after the retries with InternalServerError', async () => {
+    const { fetch, calls } = mockFetch(
+      json(503, { error_message: 'PRICING_UNAVAILABLE' }, { 'retry-after': '1' }),
+    );
+    await assert.rejects(keylessClient(fetch).pricing.get(), (e) => {
+      assert.ok(e instanceof InternalServerError, e.constructor.name);
+      assert.equal(e.status, 503);
+      assert.equal(e.errorMessage, 'PRICING_UNAVAILABLE');
+      assert.equal(e.headers.get('retry-after'), '1');
+      return true;
+    });
+    assert.equal(calls.length, 3);
+  });
+
+  test('a key that is sent must be valid', async () => {
+    const { fetch, calls } = mockFetch(json(401, { error_message: 'UNAUTHORIZED_EXCEPTION' }));
+    await assert.rejects(client(fetch).pricing.get(), AuthenticationError);
+    assert.equal(calls[0].init.headers['auth-key'], 'test-key');
+  });
+});
+
+describe('plans (deprecated)', () => {
+  // The answer of GET /plan since API 1.4.1 for currency=EUR: no currency of the answer, prices of every
+  // currency, price null where the item has no EUR price, the trial of a new modem.
   const catalog = {
-    currency: 'EUR',
     subscriptions: [
       {
         plan: 'monthly',
@@ -194,6 +310,10 @@ describe('plans', () => {
         period_type: 'month',
         period: 1,
         price: '12.00',
+        prices: [
+          { currency: 'GBP', value: 10 },
+          { currency: 'EUR', value: 12 },
+        ],
         features: ['SMS and calls of your SIM from the web and the app'],
       },
     ],
@@ -201,24 +321,30 @@ describe('plans', () => {
       {
         handle: 'teleleo-modem',
         title: 'Teleleo Modem',
-        price: '40.00',
+        price: null,
+        prices: [{ currency: 'GBP', value: 35 }],
         subscription_months: null,
         features: [],
         url: 'https://teleleo.com/products/teleleo-modem',
         is_available: true,
       },
     ],
+    trial: { period_type: 'day', period: 30 },
     updated_at: '2026-12-01 10:00:00',
   };
-  const keyless = (fetch, options = {}) =>
-    new Teleleo({ apiKey: null, baseURL: BASE_URL, fetch, maxRetries: 2, ...options });
 
-  test('the catalog comes back as sent, prices stay strings', async () => {
-    const { fetch } = mockFetch(json(200, { data: catalog }));
-    const result = await keyless(fetch).plans.getCatalog({ currency: 'EUR' });
+  test('the catalog of API 1.4.1 comes back as sent', async () => {
+    const { fetch, calls } = mockFetch(json(200, { data: catalog }));
+    const result = await keylessClient(fetch).plans.getCatalog({ currency: 'EUR' });
     assert.deepEqual(result, catalog);
+    assert.equal(calls[0].url.pathname, '/react_api/plan');
+    assert.equal(calls[0].url.searchParams.get('currency'), 'EUR');
+    assert.equal('auth-key' in calls[0].init.headers, false);
+    assert.equal(result.currency, undefined); // removed from the API in 1.4.1
     assert.equal(result.subscriptions[0].price, '12.00');
-    assert.equal(result.products[0].price, '40.00');
+    assert.deepEqual(result.subscriptions[0].prices[1], { currency: 'EUR', value: 12 });
+    assert.equal(result.products[0].price, null);
+    assert.deepEqual(result.trial, { period_type: 'day', period: 30 });
   });
 
   test('an unsupported currency is a BadRequestError and is not retried', async () => {
@@ -231,7 +357,7 @@ describe('plans', () => {
         request_id: 'r-2',
       }),
     );
-    await assert.rejects(keyless(fetch).plans.getCatalog({ currency: 'USD' }), (e) => {
+    await assert.rejects(keylessClient(fetch).plans.getCatalog({ currency: 'USD' }), (e) => {
       assert.ok(e instanceof BadRequestError, e.constructor.name);
       assert.equal(e.status, 400);
       assert.equal(e.errorMessage, 'PLAN_CURRENCY_NOT_SUPPORTED');
@@ -242,19 +368,12 @@ describe('plans', () => {
   });
 
   test('503 waits for the seconds of Retry-After and repeats', async () => {
-    const waits = [];
-    const instant = globalThis.setTimeout;
-    // The request timeout (20 s) stays a real timer; every other delay is recorded and skipped.
-    globalThis.setTimeout = (fn, ms, ...rest) => {
-      if (ms === 20_000) return instant(fn, ms, ...rest);
-      waits.push(ms);
-      return instant(fn, 0, ...rest);
-    };
+    const waits = recordWaits(20_000);
     const { fetch, calls } = mockFetch(
       json(503, { error_message: 'PLAN_CATALOG_UNAVAILABLE' }, { 'retry-after': '42' }),
       json(200, { data: catalog }),
     );
-    const result = await keyless(fetch, { timeout: 20_000 }).plans.getCatalog();
+    const result = await keylessClient(fetch, { timeout: 20_000 }).plans.getCatalog();
     assert.deepEqual(result, catalog);
     assert.equal(calls.length, 2);
     assert.deepEqual(waits, [42_000]);
@@ -264,7 +383,7 @@ describe('plans', () => {
     const { fetch, calls } = mockFetch(
       json(503, { error_message: 'PLAN_CATALOG_UNAVAILABLE' }, { 'retry-after': '1' }),
     );
-    await assert.rejects(keyless(fetch).plans.getCatalog(), (e) => {
+    await assert.rejects(keylessClient(fetch).plans.getCatalog(), (e) => {
       assert.ok(e instanceof InternalServerError, e.constructor.name);
       assert.equal(e.status, 503);
       assert.equal(e.errorMessage, 'PLAN_CATALOG_UNAVAILABLE');
