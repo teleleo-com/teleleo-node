@@ -4,24 +4,21 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); ver
 
 ## [0.4.0] - 2026-12-03
 
-Supports Teleleo API 1.5.0: 88 operations.
+Supports Teleleo API 1.6.0: 87 operations.
 
 ### Added
 
 - `pricing.get(params?)` (`GET /pricing`): what a Teleleo site shows next to its prices, the subscriptions of the cabinet, the products of the store and the features of the site, named in English, Spanish, French or simplified Chinese (`site`: `'main'`, `'corp'`, `'ai'`, `'it'`; `lang`: `'en'`, `'es'`, `'fr'`, `'zh-CN'`), with the `Pricing`, `PricingSubscription`, `PricingProduct`, `PricingPrices`, `PricingTrial`, `PricingPrepaid` and `PricingFeature` types. One answer carries the prices of every currency as decimal strings (`prices: { GBP: '10.00', EUR: '12.00' }`). It needs no API key. Another `site` or `lang` throws `BadRequestError` with `PRICING_SITE_NOT_SUPPORTED` or `PRICING_LANGUAGE_NOT_SUPPORTED`; a 503 `PRICING_UNAVAILABLE` is repeated after `Retry-After` within `maxRetries`, then throws `InternalServerError`.
-- `plans.getCatalog()`: `prices` of every subscription and product, the price in every currency as `{ currency, value }` (`PlanPrice`, `value` a number), and `trial`, the free trial of a new modem (`PlanTrial`).
 - `examples/pricing.ts`, in place of `examples/plans.ts`.
 - The doc of a query parameter names its default.
 
-### Changed
+### Removed
 
-- `plans.getCatalog()` follows the answer of API 1.4.1: `price` is `null` when the item has no price in the currency asked for, and is typed `string | null`; the subscriptions and products are the same whatever `currency` is asked for; `plan` and `handle` are keys that never change, and `handle` no longer follows the address of the store page.
+- `plans.getCatalog()` with the `PlanCatalog`, `PlanSubscription`, `PlanProduct` and `PlansGetCatalogParams` types: Teleleo API 1.6.0 removed `GET /plan`, which now answers 404, so with 0.3.0 the method throws `NotFoundError`. Use `pricing.get()`: the same subscriptions and products with the same prices, `id` is the former `plan` of a subscription and `handle` of a product, and every currency comes in one answer. `pricing.get()` is now the one method that needs no API key.
 
 ### Deprecated
 
-- `plans.getCatalog()`: use `pricing.get()`, which lists the same subscriptions and products with the same prices. The method is `@deprecated`; the API removes `GET /plan` in v2, not before 2027-03-10. Its `currency` parameter and the `price` fields are `@deprecated` as well: read `prices`.
-- `PlanCatalog.currency`: the API no longer sends it (since 1.4.1), so it is `undefined`. The type keeps it as an optional, `@deprecated` field.
-- `mailings.create()` and `public_vpn_endpoint` of modems are `@deprecated`, as the API has deprecated them since 1.0.0: use `mailings.createSms()` or `mailings.createCall()`, and `public_vpn_server.address`.
+- `mailings.create()` and `public_vpn_endpoint` of modems are `@deprecated`, as the API has deprecated them since 1.0.0: use `mailings.createSms()` or `mailings.createCall()`, and `public_vpn_server.address`. What the API deprecates is marked `@deprecated` in the types and doc comments, and [api.md](api.md) marks the deprecated methods.
 
 ## [0.3.0] - 2026-12-02
 
