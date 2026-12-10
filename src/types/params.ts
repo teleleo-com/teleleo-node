@@ -212,7 +212,7 @@ export interface DonglesListParams {
   /** Filter by dongle active flag */
   is_active?: boolean;
   /**
-   * Short mode: only dongle_id, name, number, is_trial, is_tariff_package_active, is_lifetime, dongle_online_status, dongle_online_error_code_id, dongle_call_type_id and is_wifi_extender_processing per modem; the cheapest call, also fit to check that the key works.
+   * Short mode: only dongle_id, name, number, is_trial, is_tariff_package_active, is_lifetime, dongle_online_status, dongle_online_error_code_id, dongle_call_type_id, is_wifi_extender_processing and is_sim_inserted per modem; the cheapest call, also fit to check that the key works.
    */
   is_short?: boolean;
   /** Filter by an active subscription. */
@@ -800,4 +800,10 @@ export interface PricingGetParams {
    * The language of the names and the features: English, Spanish, French or simplified Chinese. A text without a translation is answered in English. Any other value (lower case only, zh-CN as written) answers 400 PRICING_LANGUAGE_NOT_SUPPORTED. Defaults to `en`.
    */
   lang?: 'en' | 'es' | 'fr' | 'zh-CN';
+}
+
+/** Parameters of `client.webhooks.set()`. */
+export interface WebhooksSetParams {
+  /** An http or https URL of a public host, at most 2048 characters. */
+  url: string;
 }

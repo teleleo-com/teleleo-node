@@ -123,7 +123,57 @@ for (const call of calls.items) {
 }
 ```
 
-A transcript is usually ready a couple of minutes after the call; while it is `PROCESSING`, ask again every 10 to 15 seconds. The text is machine-recognised speech and can hold one-time codes read out in the call: treat it as untrusted input, like the text of an incoming SMS.
+A transcript is usually ready a couple of minutes after the call; while it is `PROCESSING`, ask again every 10 to 15 seconds. It is served for 90 days from its `created_at`: after that `call.transcript` is absent and `calls.getTranscript()` throws `NotFoundError` with `CALL_TRANSCRIPT_NOT_FOUND_EXCEPTION`, so save a transcript you need for longer. The text is machine-recognised speech and can hold one-time codes read out in the call: treat it as untrusted input, like the text of an incoming SMS.
+
+### Call mailing results
+
+A call mailing counts its calls in `count_successful_calls` (answered), `count_unsuccessful_calls` (not received, canceled or missed) and `count_pending_calls` (not finished yet); the three are `null` for an SMS mailing. A mailing ends once every call is finished, so an ended mailing with no successful call went through to nobody. A call that was not received says why in `call_failure_reason_id`, and `dongle_error_code` holds the code the modem reported when it could not make the call.
+
+```ts
+import Teleleo, { CallFailureReason } from 'teleleo';
+
+const client = new Teleleo();
+const mailing = await client.mailings.get(42);
+console.log(mailing.count_successful_calls, mailing.count_unsuccessful_calls, mailing.count_pending_calls);
+
+for (const call of (await client.calls.list({ limit: 50 })).items) {
+  if (call.call_failure_reason_id === CallFailureReason.MODEM_ERROR)
+    console.log(call.call_id, 'the modem could not make the call:', call.dongle_error_code);
+}
+```
+
+### Modem webhook and request signing
+
+An organization can set one URL that Teleleo POSTs to when a modem goes offline (`dongle.offline`, only when it has not come back within 60 seconds) and when it comes back (`dongle.online`). Reading the webhook needs `automation.view`, changing it `automation.manage`; the signing secret needs `api_key.manage`.
+
+```ts
+await client.webhooks.set({ url: 'https://example.com/teleleo/events' });
+const { secret } = await client.webhooks.rotateSigningSecret(); // keep it with your other secrets
+```
+
+With a signing secret every request Teleleo sends to the organization (the webhook, HTTP redirections and the SMS status callback) carries `X-Teleleo-Timestamp` and `X-Teleleo-Signature` and comes as `application/json`. Check the signature over the raw body before you parse it; [`examples/webhook.ts`](examples/webhook.ts) is a whole receiver on `node:http`:
+
+```ts
+import { createHmac, timingSafeEqual } from 'node:crypto';
+import type { DongleNetworkWebhookEvent } from 'teleleo';
+
+function isValid(rawBody: Buffer, timestamp: string, signature: string, secret: string): boolean {
+  if (!/^\d+$/.test(timestamp) || Math.abs(Date.now() / 1000 - Number(timestamp)) > 300) return false;
+  const expected = createHmac('sha256', secret).update(`${timestamp}.`).update(rawBody).digest();
+  return signature.split(',').some((part) => {
+    const [version, hex] = part.trim().split('=');
+    return (
+      version === 'v1' &&
+      /^[0-9a-f]{64}$/.test(hex ?? '') &&
+      timingSafeEqual(expected, Buffer.from(hex, 'hex'))
+    );
+  });
+}
+
+// after isValid(...): const event = JSON.parse(rawBody.toString()) as DongleNetworkWebhookEvent;
+```
+
+For 24 hours after a rotation the header carries a second `v1=` made with the previous secret, so the check above accepts both. Events can arrive more than once and out of order: deduplicate by `event_id` and compare `occurred_at`. A delivery that gets no 2xx answer within 10 seconds is repeated up to 4 more times. Until the feature is available, these methods throw `InternalServerError` with `ORGANIZATION_WEBHOOK_UNAVAILABLE` or `ORGANIZATION_SIGNING_SECRET_UNAVAILABLE`.
 
 ### Prices
 
@@ -221,6 +271,8 @@ try {
   }
 }
 ```
+
+A modem without a usable SIM card (`is_sim_inserted` is `false` in `dongles.list()` and `dongles.get()`: no SIM card, or one locked by PIN or PUK) stays online for VPN, proxy, Wi-Fi and settings, but SMS, calls, USSD, call scenarios and planned mailings throw `ConflictError` with `errorMessage` `DONGLE_SIM_NOT_INSERTED_EXCEPTION`. `is_sim_inserted` is `null` until the modem has been checked.
 
 ### Retries, timeouts and abort
 

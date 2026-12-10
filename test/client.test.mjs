@@ -324,6 +324,81 @@ describe('dongle settings', () => {
   });
 });
 
+describe('webhooks', () => {
+  test('set, get and delete the modem webhook', async () => {
+    const webhook = {
+      is_enabled: true,
+      url: 'https://example.com/teleleo/events',
+      created_at: '2026-12-02 10:00:00',
+    };
+    const { fetch, calls } = mockFetch(
+      json(200, { data: webhook }),
+      json(200, { data: { is_enabled: true, url: null } }),
+      json(200, { data: { is_enabled: false, url: null } }),
+    );
+    const c = client(fetch);
+    assert.deepEqual(await c.webhooks.set({ url: 'https://example.com/teleleo/events' }), webhook);
+    assert.equal((await c.webhooks.get()).url, null);
+    assert.equal((await c.webhooks.delete()).is_enabled, false);
+    assert.deepEqual(
+      calls.map((call) => [call.init.method, call.url.pathname]),
+      [
+        ['PUT', '/react_api/organization/webhook'],
+        ['GET', '/react_api/organization/webhook'],
+        ['DELETE', '/react_api/organization/webhook'],
+      ],
+    );
+    assert.deepEqual(JSON.parse(calls[0].init.body), { url: 'https://example.com/teleleo/events' });
+  });
+
+  test('rotate and delete the signing secret', async () => {
+    const secret = {
+      is_enabled: true,
+      secret: 'whsec_3q2-7wR8b1nTzYc0uF6kL9pXvA4sDgHjKmQeWiOyErU',
+      created_at: '2026-12-02 10:00:00',
+      previous_secret_expires_at: '2026-12-03 10:00:00',
+    };
+    const { fetch, calls } = mockFetch(
+      json(200, { data: secret }),
+      json(200, { data: { is_enabled: false, secret: null } }),
+    );
+    const c = client(fetch);
+    assert.deepEqual(await c.webhooks.rotateSigningSecret(), secret);
+    assert.equal((await c.webhooks.deleteSigningSecret()).secret, null);
+    assert.deepEqual(
+      calls.map((call) => [call.init.method, call.url.pathname]),
+      [
+        ['POST', '/react_api/organization/signing-secret'],
+        ['DELETE', '/react_api/organization/signing-secret'],
+      ],
+    );
+  });
+
+  test('rotating the secret is not retried on 503', async () => {
+    const { fetch, calls } = mockFetch(
+      json(503, { error_message: 'ORGANIZATION_SIGNING_SECRET_UNAVAILABLE' }),
+    );
+    await assert.rejects(client(fetch).webhooks.rotateSigningSecret(), (e) => {
+      assert.ok(e instanceof InternalServerError, e.constructor.name);
+      assert.equal(e.errorMessage, 'ORGANIZATION_SIGNING_SECRET_UNAVAILABLE');
+      return true;
+    });
+    assert.equal(calls.length, 1);
+  });
+});
+
+describe('modem without a SIM card', () => {
+  test('409 DONGLE_SIM_NOT_INSERTED_EXCEPTION is a ConflictError', async () => {
+    const { fetch, calls } = mockFetch(json(409, { error_message: 'DONGLE_SIM_NOT_INSERTED_EXCEPTION' }));
+    await assert.rejects(client(fetch).sms.send(1, { number: '+447700900123', message: 'hi' }), (e) => {
+      assert.ok(e instanceof ConflictError, e.constructor.name);
+      assert.equal(e.errorMessage, 'DONGLE_SIM_NOT_INSERTED_EXCEPTION');
+      return true;
+    });
+    assert.equal(calls.length, 1);
+  });
+});
+
 describe('request encoding', () => {
   test('query: arrays, dates, booleans, extra query', async () => {
     const { fetch, calls } = mockFetch(json(200, { data: { smses: [], total_count: 0 } }));
