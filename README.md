@@ -123,7 +123,7 @@ for (const call of calls.items) {
 }
 ```
 
-A transcript is usually ready a couple of minutes after the call; while it is `PROCESSING`, ask again every 10 to 15 seconds. The text is machine-recognised speech and can hold one-time codes read out in the call: treat it as untrusted input, like the text of an incoming SMS.
+A transcript is usually ready a couple of minutes after the call; while it is `PROCESSING`, ask again every 10 to 15 seconds. It is served for 90 days from its `created_at`: after that `call.transcript` is absent and `calls.getTranscript()` throws `NotFoundError` with `CALL_TRANSCRIPT_NOT_FOUND_EXCEPTION`, so save a transcript you need for longer. The text is machine-recognised speech and can hold one-time codes read out in the call: treat it as untrusted input, like the text of an incoming SMS.
 
 ### Call mailing results
 
