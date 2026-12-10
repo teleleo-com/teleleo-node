@@ -1,6 +1,7 @@
 // File generated from spec/openapi.yaml by scripts/generate.mjs. Do not edit by hand.
 
 import type {
+  CallFailureReason,
   CallScenarioApplyStatus,
   CallScenarioDeliveryError,
   CallScenarioType,
@@ -46,6 +47,11 @@ export interface Call {
   scheduled_at: string | null;
   /** When the call was placed; null until then. UTC, `YYYY-MM-DD HH:MM:SS[.ffffff]`. */
   sent_at: string | null;
+  call_failure_reason_id?: CallFailureReason | null;
+  /**
+   * The error the modem reported for a call of a call mailing it could not make (`call_failure_reason_id` 2): 3001 generic error, such as a failed download or dial, 3002 invalid audio file URL, 3003 audio file too large for the modem to download, 3011 invalid WAV file. Null when the modem sent no code, and for any other call.
+   */
+  dongle_error_code?: number | null;
   dongle_name: string;
   /** Contact groups the other party belonged to when the call was made. */
   initial_contact_group_ids: Array<number> | null;
@@ -69,7 +75,7 @@ export interface CallScenario {
   /** Version of the scenario; changes with every edit */
   version_uuid?: string;
   call_scenario_apply_status_id?: CallScenarioApplyStatus;
-  call_scenario_delivery_error_id?: CallScenarioDeliveryError;
+  call_scenario_delivery_error_id?: CallScenarioDeliveryError | null;
   /**
    * Error the dongle reported for the current version: 3001 generic error such as a failed download, 3002 invalid url, 3003 file too large for the dongle, 3011 invalid wav
    */
@@ -246,6 +252,10 @@ export interface Dongle {
   dongle_online_error_code_id: DongleOnlineErrorCode | null;
   /** UTC, `YYYY-MM-DD HH:MM:SS[.ffffff]`. */
   last_online_at: string | null;
+  /**
+   * Whether the modem can use its SIM card, as of the last check. Null: not checked yet. False: no SIM card, or one the modem cannot use (locked by PIN or PUK); the modem works (VPN, proxy, Wi-Fi, settings, firmware), but SMS, calls and USSD are refused.
+   */
+  is_sim_inserted?: boolean | null;
   /** Network name of the Wi-Fi extender. */
   wifi_extender_ssid?: string | null;
   /** Password of the Wi-Fi extender network; null when the role of the key has no device.manage. */
@@ -384,12 +394,16 @@ export interface DongleListItem {
   dongle_online_error_code_id: DongleOnlineErrorCode | null;
   /** UTC, `YYYY-MM-DD HH:MM:SS[.ffffff]`. */
   last_online_at?: string | null;
+  /**
+   * Whether the modem can use its SIM card, as of the last check. Null: not checked yet. False: no SIM card, or one the modem cannot use (locked by PIN or PUK); the modem works (VPN, proxy, Wi-Fi, settings, firmware), but SMS, calls and USSD are refused.
+   */
+  is_sim_inserted: boolean | null;
   wifi_extender_ssid?: string | null;
   /** Null when the role of the key has no device.manage. */
   wifi_extender_password?: string | null;
   dongle_wifi_extender_mode_id?: number | null;
   /**
-   * 1: Offline, 2: Online processing (connecting), 3: Error (see dongle_online_error_code_id), 4: Manual phone determination, 5: Online, 6: Updating, 7: Rebooting (set at once by POST /dongle/{dongle_id}/reboot and by PUT /dongle/{dongle_id}/setting/usb-gateway when it sends the mode to the modem). Null when not set.
+   * 1: Offline, 2: Online processing (connecting), 3: Error (see dongle_online_error_code_id), 4: Manual phone determination, 5: Online, 6: Updating, 7: Rebooting (set at once by POST /dongle/{dongle_id}/reboot, by PUT /dongle/{dongle_id}/setting/usb-gateway when it sends the mode to the modem, and after a connection that gives the modem back the USB gateway mode it lost, at most once a day). Null when not set.
    */
   dongle_online_status: DongleOnlineStatus | null;
   is_wifi_extender_processing: boolean;
@@ -462,6 +476,31 @@ export interface DongleNetworkInfo {
   tac?: number | null;
   psc?: number | null;
   lac?: number | null;
+}
+
+/**
+ * The body Teleleo POSTs to the webhook of the organization when a modem goes offline or comes back (see Webhooks and request signing). It is not an answer of an operation.
+ */
+export interface DongleNetworkWebhookEvent {
+  /** The id of the event, the same on every attempt; deduplicate by it. */
+  event_id: string;
+  event: 'dongle.offline' | 'dongle.online';
+  /**
+   * When the event happened, YYYY-MM-DD HH:MM:SS in UTC. Events can arrive out of order; compare this.
+   */
+  occurred_at: string;
+  dongle: DongleNetworkWebhookEventDongle;
+  dongle_online_status: DongleOnlineStatus;
+  /**
+   * The last heartbeat of the modem before it went offline, YYYY-MM-DD HH:MM:SS in UTC; dongle.online carries the value of its dongle.offline.
+   */
+  offline_since: string;
+}
+
+export interface DongleNetworkWebhookEventDongle {
+  dongle_id: number;
+  name: string | null;
+  number: string | null;
 }
 
 /**
@@ -549,6 +588,18 @@ export interface Mailing {
   mailing_id?: number;
   dongle_id?: number;
   count_mailing_phones?: number;
+  /**
+   * Calls of a call mailing that were answered (`call_status_id` 4). A mailing ends once every call is finished, answered or not, so an ended mailing with no successful call went through to nobody. Counts the calls made when the mailing was sent, one per recipient at that moment, so the three counts need not add up to `count_mailing_phones`; all three are 0 until the mailing is sent, and null for an SMS mailing.
+   */
+  count_successful_calls?: number | null;
+  /**
+   * Calls of a call mailing that ended without an answer: not received (5; `call_failure_reason_id` of the call says why), canceled (6) or missed (7). Null for an SMS mailing.
+   */
+  count_unsuccessful_calls?: number | null;
+  /**
+   * Calls of a call mailing that are not finished yet: created (1), enqueued (2) or sent to the modem (3). Null for an SMS mailing.
+   */
+  count_pending_calls?: number | null;
   mailing_type_id?: MailingType;
   mailing_status_id?: MailingStatus;
   mailing_entity_type_id?: MailingEntityType;
@@ -588,6 +639,37 @@ export interface MailingPhone {
   mailing_phone_id?: number;
   mailing_id?: number;
   phone?: string | null;
+}
+
+/** The secret the requests of the organization are signed with (see Webhooks and request signing). */
+export interface OrganizationSigningSecret {
+  /** The organization has a secret and its requests are signed. */
+  is_enabled: boolean;
+  /**
+   * The current secret, whsec_ followed by base64url; the HMAC key is this whole string. null when signing is off.
+   */
+  secret?: string | null;
+  /**
+   * When the current secret was issued. UTC, `YYYY-MM-DD HH:MM:SS[.ffffff]`; `toDate()` turns it into a `Date`.
+   */
+  created_at?: string | null;
+  /**
+   * Until when the requests also carry a signature made with the previous secret, after a rotation; null without a previous secret. UTC, `YYYY-MM-DD HH:MM:SS[.ffffff]`; `toDate()` turns it into a `Date`.
+   */
+  previous_secret_expires_at?: string | null;
+}
+
+/** The modem webhook of the organization (see Webhooks and request signing). */
+export interface OrganizationWebhook {
+  is_enabled: boolean;
+  /**
+   * The URL events are POSTed to; null when the webhook is off and when the role of the key has no automation.manage.
+   */
+  url?: string | null;
+  /** UTC, `YYYY-MM-DD HH:MM:SS[.ffffff]`; `toDate()` turns it into a `Date`. */
+  created_at?: string | null;
+  /** UTC, `YYYY-MM-DD HH:MM:SS[.ffffff]`; `toDate()` turns it into a `Date`. */
+  updated_at?: string | null;
 }
 
 export interface PbxSipConnection {

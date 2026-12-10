@@ -33,6 +33,7 @@ const RESOURCES = {
   sipUsers: ['SipUsers', 'Sip', 'sip-users'],
   files: ['Files', 'File', 'files'],
   pricing: ['Pricing', 'Pricing', 'pricing'],
+  webhooks: ['Webhooks', 'Webhook', 'webhooks'],
 };
 
 // operationId -> [client property, method name]. Every operation of the spec must be listed.
@@ -124,7 +125,16 @@ const OPERATIONS = {
   uploadTmpFile: ['files', 'uploadTmp'],
   generateSpeech: ['files', 'generateSpeech'],
   getPricing: ['pricing', 'get'],
+  getOrganizationWebhook: ['webhooks', 'get'],
+  setOrganizationWebhook: ['webhooks', 'set'],
+  deleteOrganizationWebhook: ['webhooks', 'delete'],
+  getOrganizationSigningSecret: ['webhooks', 'getSigningSecret'],
+  rotateOrganizationSigningSecret: ['webhooks', 'rotateSigningSecret'],
+  deleteOrganizationSigningSecret: ['webhooks', 'deleteSigningSecret'],
 };
+
+// Schemas no operation answers with, generated as models all the same: the bodies Teleleo sends to the client.
+const EXTRA_MODELS = ['DongleNetworkWebhookEvent'];
 
 // Deprecated operation -> the operations to use instead, named in its @deprecated tag.
 const REPLACED_BY = {
@@ -208,10 +218,14 @@ const normalizeEnumDescription = (text) =>
     .replace(/[ .]+$/, '');
 
 function parseEnumMembers(component, schema) {
-  const parts = (schema.description ?? '').split(/(?:^|[,;]\s*)(\d+):\s*/);
+  // "1: A, 2: B", also after a lead-in sentence ("Why ...: 1: A, 2: B"); a closing "Null ..." sentence is not a label.
+  const parts = (schema.description ?? '').split(/(?:^|[,;:]\s*)(\d+):\s*/);
   const labels = {};
   for (let i = 1; i < parts.length - 1; i += 2)
-    labels[Number(parts[i])] = parts[i + 1].trim().replace(/[.,;]+$/, '');
+    labels[Number(parts[i])] = parts[i + 1]
+      .trim()
+      .replace(/\.\s+Null\b.*$/s, '')
+      .replace(/[.,;]+$/, '');
   const used = new Set();
   const overrides = ENUM_MEMBER_OVERRIDES[component] ?? {};
   return schema.enum.map((value) => {
@@ -296,7 +310,8 @@ function ensureModel(name, schema) {
       name: prop,
       type: modelType(propSchema, name, prop),
       required: required.has(prop),
-      nullable: Boolean(propSchema.nullable),
+      // nullable on the referenced component counts too (CallFailureReason)
+      nullable: Boolean(propSchema.nullable || SCHEMAS[singleRef(propSchema)]?.nullable),
       description,
       deprecated: Boolean(propSchema.deprecated),
     });
@@ -480,6 +495,10 @@ for (const [path, pathItem] of Object.entries(spec.paths)) {
 }
 const missing = Object.keys(OPERATIONS).filter((id) => !OPS.some((o) => o.opId === id));
 if (missing.length) throw new Error(`OPERATIONS lists unknown operationIds: ${missing.join(', ')}`);
+for (const extra of EXTRA_MODELS) {
+  if (!SCHEMAS[extra]) throw new Error(`EXTRA_MODELS names an unknown schema: ${extra}`);
+  ensureModel(extra, SCHEMAS[extra]);
+}
 for (const [opId, replacements] of Object.entries(REPLACED_BY)) {
   if (!OPERATIONS[opId] || replacements.some((r) => !OPERATIONS[r]))
     throw new Error(`REPLACED_BY names an unknown operationId: ${opId} -> ${replacements.join(', ')}`);

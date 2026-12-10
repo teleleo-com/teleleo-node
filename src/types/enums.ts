@@ -1,6 +1,26 @@
 // File generated from spec/openapi.yaml by scripts/generate.mjs. Do not edit by hand.
 
 /**
+ * Why a call of a call mailing (`call_type_id` 4) ended as not received (`call_status_id` 5): 1: Not answered (the modem dialled, nobody picked up: no answer, busy or rejected), 2: Modem error (the modem could not make the call, see `dongle_error_code`), 3: Not accepted by the modem (the modem did not confirm the call: unreachable, busy with another call, refused the request, or gave no answer within 10 seconds, in which case it may still have dialled), 4: No report from the modem (it accepted the call and sent no result within 30 minutes). Null for any other call, and for calls that ended before the reason was recorded.
+ */
+export const CallFailureReason = {
+  /** Not answered (the modem dialled, nobody picked up: no answer, busy or rejected) */
+  NOT_ANSWERED: 1,
+  /** Modem error (the modem could not make the call, see `dongle_error_code`) */
+  MODEM_ERROR: 2,
+  /**
+   * Not accepted by the modem (the modem did not confirm the call: unreachable, busy with another call, refused the request, or gave no answer within 10 seconds, in which case it may still have dialled)
+   */
+  NOT_ACCEPTED_BY_THE_MODEM: 3,
+  /** No report from the modem (it accepted the call and sent no result within 30 minutes) */
+  NO_REPORT_FROM_THE_MODEM: 4,
+} as const;
+/**
+ * Why a call of a call mailing (`call_type_id` 4) ended as not received (`call_status_id` 5): 1: Not answered (the modem dialled, nobody picked up: no answer, busy or rejected), 2: Modem error (the modem could not make the call, see `dongle_error_code`), 3: Not accepted by the modem (the modem did not confirm the call: unreachable, busy with another call, refused the request, or gave no answer within 10 seconds, in which case it may still have dialled), 4: No report from the modem (it accepted the call and sent no result within 30 minutes). Null for any other call, and for calls that ended before the reason was recorded.
+ */
+export type CallFailureReason = (typeof CallFailureReason)[keyof typeof CallFailureReason];
+
+/**
  * 1: Pending (the dongle has not confirmed the current version yet), 2: Active (the dongle applied the current version; on firmware without apply reports, accepted it), 3: Not delivered (the current version is not on the dongle, see call_scenario_delivery_error_id), 4: Failed (the dongle could not apply it, see apply_error_code)
  */
 export const CallScenarioApplyStatus = {
@@ -110,7 +130,7 @@ export const DongleOnlineErrorCode = {
 export type DongleOnlineErrorCode = (typeof DongleOnlineErrorCode)[keyof typeof DongleOnlineErrorCode];
 
 /**
- * 1: Offline, 2: Online processing (connecting), 3: Error (see dongle_online_error_code_id), 4: Manual phone determination, 5: Online, 6: Updating, 7: Rebooting (set at once by POST /dongle/{dongle_id}/reboot and by PUT /dongle/{dongle_id}/setting/usb-gateway when it sends the mode to the modem)
+ * 1: Offline, 2: Online processing (connecting), 3: Error (see dongle_online_error_code_id), 4: Manual phone determination, 5: Online, 6: Updating, 7: Rebooting (set at once by POST /dongle/{dongle_id}/reboot, by PUT /dongle/{dongle_id}/setting/usb-gateway when it sends the mode to the modem, and after a connection that gives the modem back the USB gateway mode it lost, at most once a day)
  */
 export const DongleOnlineStatus = {
   /** Offline */
@@ -126,12 +146,12 @@ export const DongleOnlineStatus = {
   /** Updating */
   UPDATING: 6,
   /**
-   * Rebooting (set at once by POST /dongle/{dongle_id}/reboot and by PUT /dongle/{dongle_id}/setting/usb-gateway when it sends the mode to the modem)
+   * Rebooting (set at once by POST /dongle/{dongle_id}/reboot, by PUT /dongle/{dongle_id}/setting/usb-gateway when it sends the mode to the modem, and after a connection that gives the modem back the USB gateway mode it lost, at most once a day)
    */
   REBOOTING: 7,
 } as const;
 /**
- * 1: Offline, 2: Online processing (connecting), 3: Error (see dongle_online_error_code_id), 4: Manual phone determination, 5: Online, 6: Updating, 7: Rebooting (set at once by POST /dongle/{dongle_id}/reboot and by PUT /dongle/{dongle_id}/setting/usb-gateway when it sends the mode to the modem)
+ * 1: Offline, 2: Online processing (connecting), 3: Error (see dongle_online_error_code_id), 4: Manual phone determination, 5: Online, 6: Updating, 7: Rebooting (set at once by POST /dongle/{dongle_id}/reboot, by PUT /dongle/{dongle_id}/setting/usb-gateway when it sends the mode to the modem, and after a connection that gives the modem back the USB gateway mode it lost, at most once a day)
  */
 export type DongleOnlineStatus = (typeof DongleOnlineStatus)[keyof typeof DongleOnlineStatus];
 

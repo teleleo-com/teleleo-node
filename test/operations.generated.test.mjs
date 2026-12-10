@@ -1481,6 +1481,100 @@ const CASES = [
     bodyKeys: [],
     keyless: true,
   },
+  {
+    resource: 'webhooks',
+    method: 'get',
+    args: [],
+    http: 'GET',
+    path: '/organization/webhook',
+    response: {
+      data: {
+        ok: 1,
+      },
+    },
+    kind: 'model',
+    bodyKeys: [],
+    keyless: false,
+  },
+  {
+    resource: 'webhooks',
+    method: 'set',
+    args: [
+      {
+        url: 'x',
+      },
+    ],
+    http: 'PUT',
+    path: '/organization/webhook',
+    response: {
+      data: {
+        ok: 1,
+      },
+    },
+    kind: 'model',
+    bodyKeys: ['url'],
+    keyless: false,
+  },
+  {
+    resource: 'webhooks',
+    method: 'delete',
+    args: [],
+    http: 'DELETE',
+    path: '/organization/webhook',
+    response: {
+      data: {
+        ok: 1,
+      },
+    },
+    kind: 'model',
+    bodyKeys: [],
+    keyless: false,
+  },
+  {
+    resource: 'webhooks',
+    method: 'getSigningSecret',
+    args: [],
+    http: 'GET',
+    path: '/organization/signing-secret',
+    response: {
+      data: {
+        ok: 1,
+      },
+    },
+    kind: 'model',
+    bodyKeys: [],
+    keyless: false,
+  },
+  {
+    resource: 'webhooks',
+    method: 'rotateSigningSecret',
+    args: [],
+    http: 'POST',
+    path: '/organization/signing-secret',
+    response: {
+      data: {
+        ok: 1,
+      },
+    },
+    kind: 'model',
+    bodyKeys: [],
+    keyless: false,
+  },
+  {
+    resource: 'webhooks',
+    method: 'deleteSigningSecret',
+    args: [],
+    http: 'DELETE',
+    path: '/organization/signing-secret',
+    response: {
+      data: {
+        ok: 1,
+      },
+    },
+    kind: 'model',
+    bodyKeys: [],
+    keyless: false,
+  },
 ];
 
 function fakeFetch(response, calls) {
@@ -1555,5 +1649,5 @@ for (const c of CASES) {
 }
 
 test('every operation is covered', () => {
-  assert.equal(CASES.length, 87);
+  assert.equal(CASES.length, 93);
 });

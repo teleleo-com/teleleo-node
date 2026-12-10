@@ -118,6 +118,9 @@ export class RateLimitError extends APIStatusError {}
  *
  * `pricing.get()` answers 503 `PRICING_UNAVAILABLE` with a `Retry-After` header when the prices cannot be
  * read; the client waits that long and repeats the request within `maxRetries` before it throws this error.
+ *
+ * The `webhooks` methods answer 503 `ORGANIZATION_WEBHOOK_UNAVAILABLE` or `ORGANIZATION_SIGNING_SECRET_UNAVAILABLE`
+ * while the modem webhook or request signing is not available yet; nothing was changed. Retry later.
  */
 export class InternalServerError extends APIStatusError {}
 

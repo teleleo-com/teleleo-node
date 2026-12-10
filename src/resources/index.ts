@@ -16,6 +16,7 @@ import { SocksProxiesResource } from './socks-proxies.js';
 import { SipUsersResource } from './sip-users.js';
 import { FilesResource } from './files.js';
 import { PricingResource } from './pricing.js';
+import { WebhooksResource } from './webhooks.js';
 
 export {
   DonglesResource,
@@ -33,6 +34,7 @@ export {
   SipUsersResource,
   FilesResource,
   PricingResource,
+  WebhooksResource,
 };
 
 /** Resource groups of the client. */
@@ -69,6 +71,10 @@ export interface Resources {
    * Prices and texts of a Teleleo site: the subscriptions, the products and the features, in the language of the site. Public, without a key.
    */
   readonly pricing: PricingResource;
+  /**
+   * The modem webhook of the organization and the signing secret of the requests Teleleo sends to the client.
+   */
+  readonly webhooks: WebhooksResource;
 }
 
 /** @internal */
@@ -89,5 +95,6 @@ export function createResources(client: BaseClient): Resources {
     sipUsers: new SipUsersResource(client),
     files: new FilesResource(client),
     pricing: new PricingResource(client),
+    webhooks: new WebhooksResource(client),
   };
 }
