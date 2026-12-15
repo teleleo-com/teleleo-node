@@ -699,11 +699,11 @@ export interface Pricing {
    */
   subscriptions: Array<PricingSubscription>;
   /**
-   * The products of the store, one per id: the ones without months of subscription (prepaid null or lifetime) first, then by the months of prepaid ascending, then by the name in English. A product of the store without one of the ids is not listed.
+   * The products of the store, one per id: the ones without months of subscription (prepaid null or lifetime) first, then by the months of prepaid ascending, then by the name in English. A product of the store without one of the ids is not listed, nor is one with months of subscription (teleleo-modem-1-month, teleleo-modem-6-months, teleleo-modem-12-months) that has 0 months in the store.
    */
   products: Array<PricingProduct>;
   /**
-   * What the site lists as the features of Teleleo, in the order to show them; empty for a site that lists none.
+   * What the site lists as the features of Teleleo, in the order to show them; empty for a site that lists none, and when no texts can be read (see GET /pricing).
    */
   features: Array<PricingFeature>;
 }
