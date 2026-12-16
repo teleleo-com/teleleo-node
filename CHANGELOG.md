@@ -2,9 +2,13 @@
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versions follow [semver](https://semver.org/).
 
-## [0.5.1] - 2026-12-16
+## [0.6.0] - 2026-12-17
 
-Supports Teleleo API 1.8.0 (93 operations). No method is added or removed.
+Supports Teleleo API 1.8.0 and 1.9.0 (93 operations). No method is added or removed.
+
+### Added
+
+- `sim_state_id` on modems in `dongles.list()` (not with `is_short: true`), `dongles.get()`, `dongles.update()` and the modem of a mailing: what the modem said about its SIM card at the last check, 1 ready, 2 no SIM card, 3 PIN required, 4 PUK required (5 no mobile network, 6 not readable and 7 unknown are reserved, not reported yet). `null` until the first check or when the firmware of the modem cannot tell. Whether SMS, calls and USSD go through stays `is_sim_inserted`.
 
 ### Changed
 

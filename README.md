@@ -272,7 +272,7 @@ try {
 }
 ```
 
-A modem without a usable SIM card (`is_sim_inserted` is `false` in `dongles.list()` and `dongles.get()`: no SIM card, or one locked by PIN or PUK) stays online for VPN, proxy, Wi-Fi and settings, but SMS, calls, USSD, call scenarios and planned mailings throw `ConflictError` with `errorMessage` `DONGLE_SIM_NOT_INSERTED_EXCEPTION`. `is_sim_inserted` is `null` until the modem has been checked.
+A modem without a usable SIM card (`is_sim_inserted` is `false` in `dongles.list()` and `dongles.get()`: no SIM card, or one locked by PIN or PUK) stays online for VPN, proxy, Wi-Fi and settings, but SMS, calls, USSD, call scenarios and planned mailings throw `ConflictError` with `errorMessage` `DONGLE_SIM_NOT_INSERTED_EXCEPTION`. `is_sim_inserted` is `null` until the modem has been checked. `sim_state_id` says why: 1 ready, 2 no SIM card, 3 PIN required, 4 PUK required (5 no mobile network, 6 not readable and 7 unknown are reserved); it is `null` until the first check or when the firmware of the modem cannot tell, and absent with `is_short: true`. The SIM functions follow `is_sim_inserted`.
 
 ### Retries, timeouts and abort
 
