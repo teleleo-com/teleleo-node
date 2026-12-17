@@ -2,6 +2,23 @@
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versions follow [semver](https://semver.org/).
 
+## [0.6.0] - 2026-12-17
+
+Supports Teleleo API 1.8.0 and 1.9.0 (93 operations). No method is added or removed.
+
+### Added
+
+- `sim_state_id` on modems in `dongles.list()` (not with `is_short: true`), `dongles.get()`, `dongles.update()` and the modem of a mailing: what the modem said about its SIM card at the last check, 1 ready, 2 no SIM card, 3 PIN required, 4 PUK required (5 no mobile network, 6 not readable and 7 unknown are reserved, not reported yet). `null` until the first check or when the firmware of the modem cannot tell. Whether SMS, calls and USSD go through stays `is_sim_inserted`.
+
+### Changed
+
+- `pricing.get()` resolves to the answer instead of throwing `InternalServerError` when no texts can be read at all: the subscriptions and products are named in English and `features` is empty. `InternalServerError` with `PRICING_UNAVAILABLE` now means that there are no prices to serve. The API sends `Cache-Control` with the answer (`public, max-age=60`, or `no-store` for an answer that stands in for a better one); the library does not cache.
+- `publicVpn.enable()` documents `DONGLE_PUBLIC_VPN_TUNNEL_CONFLICT_EXCEPTION`: when another VPN tunnel on the server points at the address of the modem, it throws `ConflictError` with a sentence for the user in `errorDetails`, instead of `InternalServerError`.
+
+### Fixed
+
+- `pricing.get()` no longer returns a product with `prepaid` of 0 months: the modem alone has `prepaid` `null`, and a product with months of subscription is left out while the store has 0 months for it.
+
 ## [0.5.0] - 2026-12-10
 
 Supports Teleleo API 1.7.0 (93 operations).

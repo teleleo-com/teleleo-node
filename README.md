@@ -199,7 +199,7 @@ for (const feature of pricing.features) console.log(`- ${feature.text}`);
 - `prices` maps a currency to a decimal string with two digits after the point (`{ GBP: '10.00', EUR: '12.00' }`), as the API sends it, so no rounding creeps in. A currency the item is not sold in is left out.
 - `trial` of a product is the free trial of a new modem (`{ period_type: 'day', period: 30 }` today), `null` for the modem with a lifetime subscription. `prepaid` is the subscription that comes with the product: `{ period_type: 'month', period: 6 }`, `{ period_type: 'lifetime', period: null }`, or `null` for the modem alone.
 
-The answer is cached for 5 minutes. When the prices cannot be read, the API serves the last good ones for up to 24 hours; with nothing to serve it answers 503 `PRICING_UNAVAILABLE` with `Retry-After`, and the client waits that long and repeats the request within `maxRetries`, then throws `InternalServerError`. Another `site` or `lang` throws `BadRequestError` with `PRICING_SITE_NOT_SUPPORTED` or `PRICING_LANGUAGE_NOT_SUPPORTED`. `examples/pricing.ts` prints the prices of a site.
+The API keeps the prices and texts for 5 minutes (the answer carries `Cache-Control: public, max-age=60`). When the prices cannot be read, the API serves the last good ones for up to 24 hours. When the texts of `lang` cannot be read the names come in English, and when no texts can be read at all the subscriptions and products are named in English and `features` is empty: the answer is still 200, with `Cache-Control: no-store`. With no prices to serve it answers 503 `PRICING_UNAVAILABLE` with `Retry-After`, and the client waits that long and repeats the request within `maxRetries`, then throws `InternalServerError`. Another `site` or `lang` throws `BadRequestError` with `PRICING_SITE_NOT_SUPPORTED` or `PRICING_LANGUAGE_NOT_SUPPORTED`. `examples/pricing.ts` prints the prices of a site.
 
 `plans.getCatalog()` of version 0.3.0 is gone: Teleleo API 1.6.0 removed `GET /plan`, and with 0.3.0 the method now throws `NotFoundError`. `pricing.get()` lists the same subscriptions and products: `id` is the former `plan` of a subscription and `handle` of a product, and every currency comes in one answer.
 
@@ -272,7 +272,7 @@ try {
 }
 ```
 
-A modem without a usable SIM card (`is_sim_inserted` is `false` in `dongles.list()` and `dongles.get()`: no SIM card, or one locked by PIN or PUK) stays online for VPN, proxy, Wi-Fi and settings, but SMS, calls, USSD, call scenarios and planned mailings throw `ConflictError` with `errorMessage` `DONGLE_SIM_NOT_INSERTED_EXCEPTION`. `is_sim_inserted` is `null` until the modem has been checked.
+A modem without a usable SIM card (`is_sim_inserted` is `false` in `dongles.list()` and `dongles.get()`: no SIM card, or one locked by PIN or PUK) stays online for VPN, proxy, Wi-Fi and settings, but SMS, calls, USSD, call scenarios and planned mailings throw `ConflictError` with `errorMessage` `DONGLE_SIM_NOT_INSERTED_EXCEPTION`. `is_sim_inserted` is `null` until the modem has been checked. `sim_state_id` says why: 1 ready, 2 no SIM card, 3 PIN required, 4 PUK required (5 no mobile network, 6 not readable and 7 unknown are reserved); it is `null` until the first check or when the firmware of the modem cannot tell, and absent with `is_short: true`. The SIM functions follow `is_sim_inserted`.
 
 ### Retries, timeouts and abort
 

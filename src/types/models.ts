@@ -256,6 +256,10 @@ export interface Dongle {
    * Whether the modem can use its SIM card, as of the last check. Null: not checked yet. False: no SIM card, or one the modem cannot use (locked by PIN or PUK); the modem works (VPN, proxy, Wi-Fi, settings, firmware), but SMS, calls and USSD are refused.
    */
   is_sim_inserted?: boolean | null;
+  /**
+   * What the modem said about its SIM card at the last check: 1 ready, 2 no SIM card, 3 PIN required, 4 PUK required, 5 no mobile network (reserved), 6 not readable (reserved), 7 unknown (reserved). Null: not checked yet, or the firmware of the modem cannot tell. The SIM functions follow is_sim_inserted, not this field.
+   */
+  sim_state_id?: number | null;
   /** Network name of the Wi-Fi extender. */
   wifi_extender_ssid?: string | null;
   /** Password of the Wi-Fi extender network; null when the role of the key has no device.manage. */
@@ -398,6 +402,10 @@ export interface DongleListItem {
    * Whether the modem can use its SIM card, as of the last check. Null: not checked yet. False: no SIM card, or one the modem cannot use (locked by PIN or PUK); the modem works (VPN, proxy, Wi-Fi, settings, firmware), but SMS, calls and USSD are refused.
    */
   is_sim_inserted: boolean | null;
+  /**
+   * What the modem said about its SIM card at the last check: 1 ready, 2 no SIM card, 3 PIN required, 4 PUK required, 5 no mobile network (reserved), 6 not readable (reserved), 7 unknown (reserved). Null: not checked yet, or the firmware of the modem cannot tell. The SIM functions follow is_sim_inserted, not this field.
+   */
+  sim_state_id?: number | null;
   wifi_extender_ssid?: string | null;
   /** Null when the role of the key has no device.manage. */
   wifi_extender_password?: string | null;
@@ -699,11 +707,11 @@ export interface Pricing {
    */
   subscriptions: Array<PricingSubscription>;
   /**
-   * The products of the store, one per id: the ones without months of subscription (prepaid null or lifetime) first, then by the months of prepaid ascending, then by the name in English. A product of the store without one of the ids is not listed.
+   * The products of the store, one per id: the ones without months of subscription (prepaid null or lifetime) first, then by the months of prepaid ascending, then by the name in English. A product of the store without one of the ids is not listed, nor is one with months of subscription (teleleo-modem-1-month, teleleo-modem-6-months, teleleo-modem-12-months) that has 0 months in the store.
    */
   products: Array<PricingProduct>;
   /**
-   * What the site lists as the features of Teleleo, in the order to show them; empty for a site that lists none.
+   * What the site lists as the features of Teleleo, in the order to show them; empty for a site that lists none, and when no texts can be read (see GET /pricing).
    */
   features: Array<PricingFeature>;
 }
