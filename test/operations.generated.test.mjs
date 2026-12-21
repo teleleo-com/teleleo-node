@@ -1413,11 +1413,106 @@ const CASES = [
     keyless: false,
   },
   {
+    resource: 'sipAccounts',
+    method: 'list',
+    args: [],
+    http: 'GET',
+    path: '/sip-account',
+    response: {
+      data: {
+        sip_accounts: [{}],
+      },
+    },
+    kind: 'listKey',
+    bodyKeys: [],
+    keyless: false,
+  },
+  {
+    resource: 'sipAccounts',
+    method: 'create',
+    args: [
+      {
+        name: 'x',
+        dongle_ids: [1],
+      },
+    ],
+    http: 'POST',
+    path: '/sip-account',
+    response: {
+      data: {
+        ok: 1,
+      },
+    },
+    kind: 'model',
+    bodyKeys: ['name', 'dongle_ids'],
+    keyless: false,
+  },
+  {
+    resource: 'sipAccounts',
+    method: 'get',
+    args: [1085],
+    http: 'GET',
+    path: '/sip-account/1085',
+    response: {
+      data: {
+        ok: 1,
+      },
+    },
+    kind: 'model',
+    bodyKeys: [],
+    keyless: false,
+  },
+  {
+    resource: 'sipAccounts',
+    method: 'update',
+    args: [1086],
+    http: 'PUT',
+    path: '/sip-account/1086',
+    response: {
+      data: {
+        ok: 1,
+      },
+    },
+    kind: 'model',
+    bodyKeys: [],
+    keyless: false,
+  },
+  {
+    resource: 'sipAccounts',
+    method: 'delete',
+    args: [1087],
+    http: 'DELETE',
+    path: '/sip-account/1087',
+    response: {
+      data: {
+        status: true,
+      },
+    },
+    kind: 'status',
+    bodyKeys: [],
+    keyless: false,
+  },
+  {
+    resource: 'sipAccounts',
+    method: 'regeneratePassword',
+    args: [1088],
+    http: 'POST',
+    path: '/sip-account/1088/password',
+    response: {
+      data: {
+        ok: 1,
+      },
+    },
+    kind: 'model',
+    bodyKeys: [],
+    keyless: false,
+  },
+  {
     resource: 'dongles',
     method: 'listStatistics',
-    args: [1083],
+    args: [1089],
     http: 'GET',
-    path: '/dongle/1083/statistic',
+    path: '/dongle/1089/statistic',
     response: {
       data: [{}],
     },
@@ -1649,5 +1744,5 @@ for (const c of CASES) {
 }
 
 test('every operation is covered', () => {
-  assert.equal(CASES.length, 93);
+  assert.equal(CASES.length, 99);
 });

@@ -183,6 +183,7 @@ export interface ContactImportError {
 
 export interface ContactImportErrorContact {
   name?: string;
+  /** Phone number of the row after normalisation. */
   phone?: string;
   email?: string | null;
 }
@@ -257,7 +258,7 @@ export interface Dongle {
    */
   is_sim_inserted?: boolean | null;
   /**
-   * What the modem said about its SIM card at the last check: 1 ready, 2 no SIM card, 3 PIN required, 4 PUK required, 5 no mobile network (reserved), 6 not readable (reserved), 7 unknown (reserved). Null: not checked yet, or the firmware of the modem cannot tell. The SIM functions follow is_sim_inserted, not this field.
+   * What the modem said about its SIM card at the last check: 1 ready, 2 no SIM card, 3 PIN required, 4 PUK required, 5 no mobile network (another SIM card than the one on record for the modem, still not on the mobile network at the second check in a row: set together with dongle_online_error_code_id 1 and a cleared number; a determination of the number starts once the network answers), 6 not readable (reserved), 7 unknown (reserved). Null: not checked yet, or the firmware of the modem cannot tell. The SIM functions follow is_sim_inserted, not this field.
    */
   sim_state_id?: number | null;
   /** Network name of the Wi-Fi extender. */
@@ -403,7 +404,7 @@ export interface DongleListItem {
    */
   is_sim_inserted: boolean | null;
   /**
-   * What the modem said about its SIM card at the last check: 1 ready, 2 no SIM card, 3 PIN required, 4 PUK required, 5 no mobile network (reserved), 6 not readable (reserved), 7 unknown (reserved). Null: not checked yet, or the firmware of the modem cannot tell. The SIM functions follow is_sim_inserted, not this field.
+   * What the modem said about its SIM card at the last check: 1 ready, 2 no SIM card, 3 PIN required, 4 PUK required, 5 no mobile network (another SIM card than the one on record for the modem, still not on the mobile network at the second check in a row: set together with dongle_online_error_code_id 1 and a cleared number; a determination of the number starts once the network answers), 6 not readable (reserved), 7 unknown (reserved). Null: not checked yet, or the firmware of the modem cannot tell. The SIM functions follow is_sim_inserted, not this field.
    */
   sim_state_id?: number | null;
   wifi_extender_ssid?: string | null;
@@ -680,6 +681,9 @@ export interface OrganizationWebhook {
   updated_at?: string | null;
 }
 
+/**
+ * Where a SIP account registers. pbx_sip_url is the host of the PBX and the SIP domain; pbx_sip_protocol is UDP/TCP or TLS for a SIP client, and WSS (a WebSocket over TLS, for a browser) for the SIP accounts of an integration only.
+ */
 export interface PbxSipConnection {
   pbx_sip_url?: string;
   pbx_sip_port?: number;
@@ -856,6 +860,38 @@ export interface RedirectionParams {
    * URL that receives the event (types 4 and 5, required); an http or https URL of a public host, so an address of a private network, a single-label or internal name and any other scheme are refused.
    */
   url?: string;
+}
+
+/**
+ * A SIP account of an integration, as the key that created it sees it (see SIP accounts of an integration).
+ */
+export interface SipAccount {
+  sip_account_id: number;
+  name: string;
+  /** The SIP user name - the user part of the address and the authorization name. */
+  sip_login: string;
+  /** The SIP password, 32 characters (letters, digits, - and _). */
+  sip_password: string;
+  /**
+   * The modems bound to the account, in the order they were bound. A modem deleted, moved to another organization or without a SIP login is not listed.
+   */
+  dongles: Array<SipAccountDongle>;
+  /**
+   * Where to register - the servers of GET /sip-user (UDP/TCP and TLS) and the WebSocket address for a browser (WSS).
+   */
+  pbx_sip_connections: Array<PbxSipConnection>;
+  /** YYYY-MM-DD HH:MM:SS in UTC. */
+  created_at: string;
+  /** YYYY-MM-DD HH:MM:SS in UTC; changes with the name, the modems and the password. */
+  updated_at: string;
+}
+
+export interface SipAccountDongle {
+  dongle_id: number;
+  /**
+   * The SIP login of the modem on the PBX, the bootstrap_dongle.pbx_sip_user of GET /dongle/{dongle_id}; dial <pbx_sip_user>#<number> to call through this modem.
+   */
+  pbx_sip_user: string;
 }
 
 export interface Sms {

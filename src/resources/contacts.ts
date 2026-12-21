@@ -45,7 +45,7 @@ export class ContactsResource extends APIResource {
   /**
    * Create contact.
    *
-   * Creates a contact. The phone number is normalised to E.164; a number that already belongs to a contact of the account is refused.
+   * Creates a contact. The phone number is normalised to E.164: spaces, dashes, brackets, dots and the other formatting are removed, so `+7 (993) 611-51-89` is stored as `+79936115189`; a number that already belongs to a contact of the account is refused, whatever its format. A contact stored before 1.9.0 may keep its phone with formatting; such a contact is matched only by the number in the same format.
    *
    * Error codes (`errorMessage`): REQUEST_VALIDATION_EXCEPTION, CONTACT_ERROR_IDENTIFIER_INVALID_EMAIL_FORMAT, CONTACT_ERROR_IDENTIFIER_BIG_NAME, CONTACT_ERROR_IDENTIFIER_BIG_PHONE, CONTACT_ERROR_IDENTIFIER_INVALID_PHONE, CONTACT_ERROR_IDENTIFIER_ALREADY_EXISTS_SAME_NAME, CONTACT_ERROR_IDENTIFIER_ALREADY_EXISTS_SAME_NUMBER, CONTACT_MANAGEMENT_INVALID_CONTACT_GROUP_EXCEPTION, BILLING_ERROR_IDENTIFIER_DONGLE_SUBSCRIPTION_NOT_ACTIVE.
    *
@@ -85,7 +85,7 @@ export class ContactsResource extends APIResource {
   /**
    * Update contact.
    *
-   * Replaces the contact: phone, name and the set of groups are written as sent.
+   * Replaces the contact: name and the set of groups are written as sent, the phone number is normalised as in createContact; a number that already belongs to another contact of the account is refused.
    *
    * @param contactId - Identifier in the path
    *
@@ -125,7 +125,7 @@ export class ContactsResource extends APIResource {
   /**
    * Import contacts.
    *
-   * Bulk creation of contacts from the body; duplicates by phone number are skipped.
+   * Bulk creation of contacts from the body. The phone numbers are normalised as in createContact; a row whose number already belongs to a contact of the account or to an earlier row is not created and comes back in errors.
    *
    * Error codes (`errorMessage`): REQUEST_VALIDATION_EXCEPTION, CONTACT_IMPORT_ERROR_IDENTIFIER_EMPTY_DATA, CONTACT_GROUP_ERROR_WITH_SAME_NAME_ALREADY_EXIST, BILLING_ERROR_IDENTIFIER_DONGLE_SUBSCRIPTION_NOT_ACTIVE.
    *

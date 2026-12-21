@@ -125,7 +125,9 @@ export interface ContactsListParams {
   phone?: string;
   /** Filter by a fragment of the email, case-insensitive. */
   email?: string;
-  /** Exact phone numbers. */
+  /**
+   * Exact phone numbers. A number also matches in its normalised form, as createContact stores it: `+7 (993) 611-51-89` finds the contact with `+79936115189`.
+   */
   phones?: ReadonlyArray<string>;
   /** Page number, 0-based. */
   page?: number;
@@ -632,7 +634,9 @@ export interface DonglesUpdateUsbGatewayParams {
 
 /** Parameters of `client.dongles.setNumber()`. */
 export interface DonglesSetNumberParams {
-  /** Phone number in international format. */
+  /**
+   * Phone number in international format. Formatting is removed. A number without a plus is read as dialled in the country of the mobile network of the modem (`8 (993) 611-51-89` on a Russian SIM is `+79936115189`); in a country whose national numbers follow a trunk prefix, digits that start with its country code are read with it (`49 151 12345678` on a German SIM is `+4915112345678`). A number that is none there, or one on a modem that has not reported a network, is read with the country code, an international call prefix (00, 011, 0011, 09 or 810) in place of the plus read as the plus (`00 44 7400 123456` is `+447400123456`). Write a number of another country, and the number of a SIM roaming abroad, with the plus: without it, digits that are also a number of the country of the network are read as that number. After a SIM of another country is put in, the modem keeps the network of the previous SIM until the number of the new one is determined: write that number with the plus as well, as a national one is read in the country of the previous SIM and is usually refused. A trunk prefix after the country code is dropped (`+44 (0)7400 123456` is `+447400123456`). The number of a SIM is a plus and digits: a short code (`900`, `123456`), an extension (`x123`) or letters are refused.
+   */
   number: string;
 }
 
@@ -700,7 +704,7 @@ export interface DonglesUpdateParams {
    */
   name?: string;
   /**
-   * Phone number of the SIM in international format. Omit the field to keep the current number: null does not clear it.
+   * Phone number of the SIM in international format. Omit the field to keep the current number: null does not clear it. A number of a SIM written with a plus, or with 00 in place of it, is stored in E.164 (`+7 (993) 611-51-89` and `00 7 993 611 51 89` are `+79936115189`); any other value, digits without them included, is stored as sent: this operation sends no verification SMS that would tell in which country to read such digits, and refuses no number. Other international call prefixes (011, 09, 810) do not count here, as national numbers of other countries start with them: `093 904 29 27`, a Ukrainian number, is stored as sent, not as the Italian `+39042927`.
    */
   number?: string;
   /** Reject incoming calls on the modem. */
@@ -756,6 +760,28 @@ export interface CallsCreateParams {
 export interface SipUsersListParams {
   /** Array of integers representing dongle call type IDs */
   dongle_call_type_ids?: ReadonlyArray<number>;
+}
+
+/** Parameters of `client.sipAccounts.create()`. */
+export interface SipAccountsCreateParams {
+  /**
+   * The name of the person or the place, for the owner of the organization to recognize the account in the cabinet. Whitespace and NUL characters at both ends are trimmed; a name without a visible character, or with a control character, a line or paragraph separator or a text direction control inside, answers 400 REQUEST_VALIDATION_EXCEPTION.
+   */
+  name: string;
+  /**
+   * Modems of the organization the account calls through and gets the incoming calls of, in the order to bind them. May be empty - the account registers but neither calls nor rings. An id that is not a live modem of the organization answers 400 DONGLE_NOT_FOUND_EXCEPTION, a modem without a SIP login 400 SIP_ACCOUNT_DONGLE_WITHOUT_SIP_LOGIN, a modem without a subscription 400 BILLING_ERROR_IDENTIFIER_DONGLE_SUBSCRIPTION_NOT_ACTIVE.
+   */
+  dongle_ids: ReadonlyArray<number>;
+}
+
+/** Parameters of `client.sipAccounts.update()`. */
+export interface SipAccountsUpdateParams {
+  /**
+   * The new name, by the rules of `name` in `POST /sip-account`: whitespace and NUL characters at both ends are trimmed; a name without a visible character, or with a control character, a line or paragraph separator or a text direction control inside, answers 400 REQUEST_VALIDATION_EXCEPTION.
+   */
+  name?: string;
+  /** The whole new set of modems, as in CreateSipAccountRequest; see the operation. May be empty. */
+  dongle_ids?: ReadonlyArray<number>;
 }
 
 /** Parameters of `client.dongles.listStatistics()`. */
