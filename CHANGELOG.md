@@ -2,6 +2,19 @@
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versions follow [semver](https://semver.org/).
 
+## [0.7.0] - 2026-12-23
+
+Supports Teleleo API 1.10.0 (99 operations).
+
+### Added
+
+- `sipAccounts` resource: `list()`, `create()`, `get()`, `update()`, `delete()` and `regeneratePassword()` for the SIP accounts of an integration (`/sip-account`). An organization API key of type standard with `call.make` creates a SIP account for a person without a Teleleo account (`name`, `dongle_ids`); the answer carries the login, the password and `pbx_sip_connections` to register at, and the SIP login of each bound modem to dial `<pbx_sip_user>#<number>`. The legacy user key is refused. Model `SipAccount`; `PbxSipConnection` has `pbx_sip_protocol` `WSS` in it.
+- `sim_state_id` 5, no mobile network, is reported now: another SIM card than the one on record that is still not on the mobile network at the second check in a row.
+
+### Changed
+
+- Phone numbers with formatting are normalised by the API: `+7 (993) 611-51-89` is stored as `+79936115189` in contacts, outgoing SMS, calls, call scenarios, mailings and `dongles.setNumber()`. A contact whose number exists in another format is refused with `CONTACT_ERROR_IDENTIFIER_ALREADY_EXISTS_SAME_NUMBER`. See the API 1.10.0 changelog.
+
 ## [0.6.0] - 2026-12-17
 
 Supports Teleleo API 1.8.0 and 1.9.0 (93 operations). No method is added or removed.
