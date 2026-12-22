@@ -284,7 +284,7 @@ export class DonglesResource extends APIResource {
   /**
    * Set modem number.
    *
-   * Accepted asynchronously: the number is verified through the dongle and stored on success; 200 means queued. The number is normalised to E.164: `+7 (993) 611-51-89` is checked, gets the verification SMS and is stored as `+79936115189`. A number stored before 1.9.0 may keep its formatting.
+   * Accepted asynchronously: the number is verified through the dongle and stored on success; 200 means queued. The number is normalised to E.164: `+7 (993) 611-51-89` is checked, gets the verification SMS and is stored as `+79936115189`. A number stored before 1.10.0 may keep its formatting.
    *
    * @param dongleId - ID of the dongle
    *

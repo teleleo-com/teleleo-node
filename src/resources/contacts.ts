@@ -45,7 +45,7 @@ export class ContactsResource extends APIResource {
   /**
    * Create contact.
    *
-   * Creates a contact. The phone number is normalised to E.164: spaces, dashes, brackets, dots and the other formatting are removed, so `+7 (993) 611-51-89` is stored as `+79936115189`; a number that already belongs to a contact of the account is refused, whatever its format. A contact stored before 1.9.0 may keep its phone with formatting; such a contact is matched only by the number in the same format.
+   * Creates a contact. The phone number is normalised to E.164: spaces, dashes, brackets, dots and the other formatting are removed, so `+7 (993) 611-51-89` is stored as `+79936115189`; a number that already belongs to a contact of the account is refused, whatever its format. A contact stored before 1.10.0 may keep its phone with formatting; such a contact is matched only by the number in the same format.
    *
    * Error codes (`errorMessage`): REQUEST_VALIDATION_EXCEPTION, CONTACT_ERROR_IDENTIFIER_INVALID_EMAIL_FORMAT, CONTACT_ERROR_IDENTIFIER_BIG_NAME, CONTACT_ERROR_IDENTIFIER_BIG_PHONE, CONTACT_ERROR_IDENTIFIER_INVALID_PHONE, CONTACT_ERROR_IDENTIFIER_ALREADY_EXISTS_SAME_NAME, CONTACT_ERROR_IDENTIFIER_ALREADY_EXISTS_SAME_NUMBER, CONTACT_MANAGEMENT_INVALID_CONTACT_GROUP_EXCEPTION, BILLING_ERROR_IDENTIFIER_DONGLE_SUBSCRIPTION_NOT_ACTIVE.
    *
