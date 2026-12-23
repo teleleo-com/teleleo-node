@@ -14,6 +14,7 @@ import { FollowUpSmsSettingsResource } from './follow-up-sms-settings.js';
 import { PublicVpnResource } from './public-vpn.js';
 import { SocksProxiesResource } from './socks-proxies.js';
 import { SipUsersResource } from './sip-users.js';
+import { SipAccountsResource } from './sip-accounts.js';
 import { FilesResource } from './files.js';
 import { PricingResource } from './pricing.js';
 import { WebhooksResource } from './webhooks.js';
@@ -32,6 +33,7 @@ export {
   PublicVpnResource,
   SocksProxiesResource,
   SipUsersResource,
+  SipAccountsResource,
   FilesResource,
   PricingResource,
   WebhooksResource,
@@ -65,6 +67,10 @@ export interface Resources {
   readonly socksProxies: SocksProxiesResource;
   /** SIP accounts of the modems. */
   readonly sipUsers: SipUsersResource;
+  /**
+   * SIP accounts of an integration: people without a Teleleo account who call through chosen modems of the organization from a browser or a SIP client.
+   */
+  readonly sipAccounts: SipAccountsResource;
   /** Downloads, temporary audio uploads and text-to-speech. */
   readonly files: FilesResource;
   /**
@@ -93,6 +99,7 @@ export function createResources(client: BaseClient): Resources {
     publicVpn: new PublicVpnResource(client),
     socksProxies: new SocksProxiesResource(client),
     sipUsers: new SipUsersResource(client),
+    sipAccounts: new SipAccountsResource(client),
     files: new FilesResource(client),
     pricing: new PricingResource(client),
     webhooks: new WebhooksResource(client),

@@ -1,6 +1,6 @@
 # API reference
 
-Every method of the `Teleleo` client, generated from [`spec/openapi.yaml`](spec/openapi.yaml) (Teleleo API 1.9.0). Types are exported from the package root.
+Every method of the `Teleleo` client, generated from [`spec/openapi.yaml`](spec/openapi.yaml) (Teleleo API 1.10.0). Types are exported from the package root.
 
 Every method except `pricing.get()` needs the API key, sent in the `auth-key` header. Use an organization API key (`tlk_...`): create it in the Teleleo cabinet, in the team settings of the organization (API keys), with a role. The Capability column names what the role of the key needs for a method; a key without it gets `PermissionDeniedError` with `errorMessage` `ORGANIZATION_CAPABILITY_FORBIDDEN`. Roles and rate limits are described in the README: [Authentication](README.md#authentication), [Rate limits](README.md#rate-limits). The legacy user key (cabinet Settings → API key) has every capability, but it is deprecated and will be removed in API v2.
 
@@ -180,6 +180,19 @@ SIP accounts of the modems.
 |---|---|---|---|---|
 | `list(params?)` | `GET /sip-user` | `Promise<Array<PbxSipUser>>` | `call.make` | List SIP users |
 | `get(sipUserId)` | `GET /sip-user/{sip_user_id}` | `Promise<PbxSipUser>` | `call.make` | Get SIP user |
+
+## `client.sipAccounts`
+
+SIP accounts of an integration: people without a Teleleo account who call through chosen modems of the organization from a browser or a SIP client.
+
+| Method | HTTP | Returns | Capability | Description |
+|---|---|---|---|---|
+| `list()` | `GET /sip-account` | `Promise<Array<SipAccount>>` | `call.make` | List SIP accounts |
+| `create(params)` | `POST /sip-account` | `Promise<SipAccount>` | `call.make` | Create SIP account |
+| `get(sipAccountId)` | `GET /sip-account/{sip_account_id}` | `Promise<SipAccount>` | `call.make` | Get SIP account |
+| `update(sipAccountId, params?)` | `PUT /sip-account/{sip_account_id}` | `Promise<SipAccount>` | `call.make` | Update SIP account |
+| `delete(sipAccountId)` | `DELETE /sip-account/{sip_account_id}` | `Promise<boolean>` | `call.make` | Delete SIP account |
+| `regeneratePassword(sipAccountId)` | `POST /sip-account/{sip_account_id}/password` | `Promise<SipAccount>` | `call.make` | Issue a new SIP account password |
 
 ## `client.files`
 
