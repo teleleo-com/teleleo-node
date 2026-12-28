@@ -13,7 +13,7 @@ Supports Teleleo API 1.10.0 (99 operations).
 
 ### Changed
 
-- Phone numbers with formatting are normalised by the API: `+7 (993) 611-51-89` is stored as `+79936115189` in contacts, outgoing SMS, calls, call scenarios, mailings and `dongles.setNumber()`. A contact whose number exists in another format is refused with `CONTACT_ERROR_IDENTIFIER_ALREADY_EXISTS_SAME_NUMBER`. See the API 1.10.0 changelog.
+- Phone numbers with formatting are normalised by the API: `+1 (202) 555-0143` is stored as `+12025550143` in contacts, outgoing SMS, calls, call scenarios, mailings and `dongles.setNumber()`. A contact whose number exists in another format is refused with `CONTACT_ERROR_IDENTIFIER_ALREADY_EXISTS_SAME_NUMBER`. See the API 1.10.0 changelog.
 
 ## [0.6.0] - 2026-12-17
 
